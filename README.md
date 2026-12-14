@@ -66,7 +66,7 @@ Uses Postgres database with Dapper
 
 ### vertical-slice
 
-Potential vertical slice architecture implementation. Most likely build on top of the sqlite-dapper branch.
+Vertical slice architecture implementation. Recommended complete version.
 
 ## Not covered in this project
 
