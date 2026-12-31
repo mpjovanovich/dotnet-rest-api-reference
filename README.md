@@ -2,13 +2,35 @@
 
 ## Overview
 
-This is a reference project for learning to build a REST API with .NET Minimal APIs. Every lesson builds the same small API, which manages birds and the regions where they live.
+This is a reference project for learning to build a REST API with .NET Minimal APIs. The lessons build one small API, which manages birds and the regions where they live.
 
 Each lesson is a separate branch that introduces one new idea. This `main` branch is the table of contents: it describes the lessons but does not contain the API code.
 
+## What the API does
+
+The API is the backend for a small bird wiki.
+
+| Request | What it does |
+|---|---|
+| `GET /birds` | List all birds |
+| `GET /birds?regionId=1` | List only the birds in one region |
+| `GET /birds/{id}` | Get one bird, including the names of its regions |
+| `POST /birds` | Create a bird |
+| `PUT /birds/{id}` | Update a bird |
+| `DELETE /birds/{id}` | Delete a bird |
+| `GET /regions` | List all regions |
+| `GET /regions/{id}` | Get one region |
+| `POST /regions` | Create a region |
+| `PUT /regions/{id}` | Update a region |
+| `DELETE /regions/{id}` | Delete a region, unless it still has birds |
+
+A bird can live in several regions, and a region can have many birds.
+
+The API also serves the bird images, such as `/images/northern-cardinal.jpg`.
+
 ## How the code is organized
 
-The lessons use **vertical slice architecture**: code is grouped by what the API does. Each operation, such as creating a bird, is a "slice" with its own file. That file holds the request, the response, the validation, and the code that handles the operation.
+The first lesson keeps everything in one file. Starting with `no-di`, the lessons use **vertical slice architecture**: code is grouped by what the API does. Each operation, such as creating a bird, is a "slice" with its own file. That file holds the request, the response, the validation, and the code that handles the operation.
 
 ```
 Features/
@@ -19,7 +41,11 @@ Features/
     UpdateBird.cs
     DeleteBird.cs
   Regions/
-    ...
+    CreateRegion.cs
+    GetRegion.cs
+    ListRegions.cs
+    UpdateRegion.cs
+    DeleteRegion.cs
 Shared/
   (code that several slices need, such as data storage)
 ```
@@ -34,44 +60,49 @@ Work through the branches in order. All of them are currently **planned**; this 
 
 | # | Branch | Builds on | New idea |
 |---|---|---|---|
-| 1 | `no-di` | | HTTP requests, routing, and slices |
-| 2 | `pure-di` | `no-di` | Dependency injection by hand |
-| 3 | `di-container` | `pure-di` | Dependency injection with a container |
-| 4 | `sqlite-ado` | `di-container` | Using a database with ADO.NET |
-| 5 | `sqlite-dapper` | `sqlite-ado` | Mapping query results with Dapper |
-| 6 | `postgres-dapper` | `sqlite-dapper` | Moving to a database server |
-| 7 | `sqlite-ef-core` | `sqlite-ado` | Using a full ORM, EF Core |
-| 8 | `layered` | `postgres-dapper` | Layered architecture |
+| 1 | `single-file` | | HTTP requests, routing, JSON, and status codes |
+| 2 | `no-di` | `single-file` | Organizing code into slices |
+| 3 | `pure-di` | `no-di` | Dependency injection by hand |
+| 4 | `di-container` | `pure-di` | Dependency injection with a container |
+| 5 | `sqlite-ado` | `di-container` | Using a database with ADO.NET |
+| 6 | `sqlite-dapper` | `sqlite-ado` | Mapping query results with Dapper |
+| 7 | `postgres-dapper` | `sqlite-dapper` | Moving to a database server, and `async` code |
+| 8 | `sqlite-ef-core` | `sqlite-ado` | Using a full ORM, EF Core |
+| 9 | `layered` | `postgres-dapper` | Layered architecture |
 
-### 1. no-di
+### 1. single-file
 
-The simplest version. Data is kept in memory in a static class, which the slices use directly. Data is lost when the application stops.
+A few bird endpoints, all in `Program.cs`. This is the smallest useful API, so you can focus on how requests and responses work. Data is kept in memory and is lost when the application stops.
 
-### 2. pure-di
+### 2. no-di
 
-The data store becomes an object that is created in `Program.cs` and passed to the code that needs it. This is dependency injection without any framework. The first HTTP tests are added here.
+The API grows to its full set of endpoints, and one file is no longer enough. The code is reorganized into slices. Data is still in memory, in a static class that the slices use directly.
 
-### 3. di-container
+### 3. pure-di
+
+The data store becomes an object that is created in `Program.cs` and passed to the code that needs it. This is dependency injection without any framework. The first HTTP tests are added here, and they show why this matters: each test can create its own fresh data store, so tests cannot affect each other.
+
+### 4. di-container
 
 .NET's built-in container now creates the data store and passes it to the slices, replacing the wiring written by hand in `pure-di`.
 
-### 4. sqlite-ado
+### 5. sqlite-ado
 
-Data is saved in a SQLite database using ADO.NET. Each slice runs its own SQL and converts the results to C# objects by hand. Database constraints now enforce rules such as unique bird names.
+Data is saved in a SQLite database using ADO.NET. Each slice runs its own SQL and converts the results to C# objects by hand. Database constraints now enforce rules such as unique bird names, and a foreign key backs up the rule that a region with birds cannot be deleted. The database code is synchronous for now, because SQLite runs inside the application and reads a local file.
 
-### 5. sqlite-dapper
+### 6. sqlite-dapper
 
 Dapper replaces the handwritten conversion code. The slices still contain their own SQL.
 
-### 6. postgres-dapper
+### 7. postgres-dapper
 
-SQLite is replaced with Postgres, which runs as a separate database server.
+SQLite is replaced with Postgres, which runs as a separate database server. The application now waits on another program for every query, so the database code becomes `async`. This lets the API handle other requests while it waits.
 
-### 7. sqlite-ef-core
+### 8. sqlite-ef-core
 
 An alternative to Dapper that builds on `sqlite-ado`. EF Core generates the SQL from C# code.
 
-### 8. layered
+### 9. layered
 
 The same API as `postgres-dapper`, organized into endpoints, services, and repositories. Many existing projects are built this way, so it is important to recognize.
 
