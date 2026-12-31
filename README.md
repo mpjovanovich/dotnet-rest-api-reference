@@ -2,77 +2,92 @@
 
 ## Overview
 
-This is a reference project for a REST API built with .NET Minimal APIs. It is meant to demonstrate the basic layering patterns and architecture for a REST API.
+This is a reference project for learning to build a REST API with .NET Minimal APIs. Every lesson builds the same small API, which manages birds and the regions where they live.
 
-There are several branches, each with a different level of complexity and features.
+Each lesson is a separate branch that introduces one new idea. This `main` branch is the table of contents: it describes the lessons but does not contain the API code.
 
-## Layers
+## How the code is organized
 
-Data moves through the layers in the following order:
+The lessons use **vertical slice architecture**: code is grouped by what the API does. Each operation, such as creating a bird, is a "slice" with its own file. That file holds the request, the response, the validation, and the code that handles the operation.
 
 ```
-HTTP Request -> Endpoints -> Services -> Repositories -> (store)
+Features/
+  Birds/
+    CreateBird.cs
+    GetBird.cs
+    ListBirds.cs
+    UpdateBird.cs
+    DeleteBird.cs
+  Regions/
+    ...
+Shared/
+  (code that several slices need, such as data storage)
 ```
 
-_Note that earlier branches may not have all layers implemented. This is intentional to keep them focused and simple._
+To understand or change how a bird is created, start with `CreateBird.cs`.
 
-## Project Structure
+The last lesson, `layered`, organizes the same API by technical role instead, so that you can compare the two approaches.
 
-### DotnetRestApiReference.Api
+## Lessons
 
-This is the composition root for the application. It is responsible for configuring the application and its dependencies.
+Work through the branches in order. All of them are currently **planned**; this list will be updated as each one is finished.
 
-This corresponds to the interface layer, handling the HTTP requests and responses.
+| # | Branch | Builds on | New idea |
+|---|---|---|---|
+| 1 | `no-di` | | HTTP requests, routing, and slices |
+| 2 | `pure-di` | `no-di` | Dependency injection by hand |
+| 3 | `di-container` | `pure-di` | Dependency injection with a container |
+| 4 | `sqlite-ado` | `di-container` | Using a database with ADO.NET |
+| 5 | `sqlite-dapper` | `sqlite-ado` | Mapping query results with Dapper |
+| 6 | `postgres-dapper` | `sqlite-dapper` | Moving to a database server |
+| 7 | `sqlite-ef-core` | `sqlite-ado` | Using a full ORM, EF Core |
+| 8 | `layered` | `postgres-dapper` | Layered architecture |
 
-### DotnetRestApiReference.Domain
+### 1. no-di
 
-This is the domain layer. It is responsible for the business logic and domain validation.
+The simplest version. Data is kept in memory in a static class, which the slices use directly. Data is lost when the application stops.
 
-### DotnetRestApiReference.Infrastructure
+### 2. pure-di
 
-This is the infrastructure layer. It is responsible for implementing data access and persistence logic.
+The data store becomes an object that is created in `Program.cs` and passed to the code that needs it. This is dependency injection without any framework. The first HTTP tests are added here.
 
-## Branches
+### 3. di-container
 
-The following branches are planned:
+.NET's built-in container now creates the data store and passes it to the slices, replacing the wiring written by hand in `pure-di`.
 
-### no-di
+### 4. sqlite-ado
 
-The most minimalistic branch. It does not use a database or repository layer; it uses static classes that have some knowledge of each other. This will be decoupled in future branches.
+Data is saved in a SQLite database using ADO.NET. Each slice runs its own SQL and converts the results to C# objects by hand. Database constraints now enforce rules such as unique bird names.
 
-### pure-di
+### 5. sqlite-dapper
 
-Splits into projects and introduces the necessary seams and interfaces to allow for constructor injection. Still uses an in-memory data store.
+Dapper replaces the handwritten conversion code. The slices still contain their own SQL.
 
-### di-container
+### 6. postgres-dapper
 
-Uses a DI container to manage dependencies instead of pure DI. Still uses an in-memory data store.
+SQLite is replaced with Postgres, which runs as a separate database server.
 
-### sqlite-ado
+### 7. sqlite-ef-core
 
-Uses SQLite database with ADO.NET
+An alternative to Dapper that builds on `sqlite-ado`. EF Core generates the SQL from C# code.
 
-### sqlite-ef-core
+### 8. layered
 
-Uses SQLite database with EF Core
+The same API as `postgres-dapper`, organized into endpoints, services, and repositories. Many existing projects are built this way, so it is important to recognize.
 
-### sqlite-dapper
+## Comparing lessons
 
-Uses SQLite database with Dapper
+To see what a lesson changed, compare its branch with the one it builds on:
 
-### postgres-dapper
-
-Uses Postgres database with Dapper
-
-### vertical-slice
-
-Vertical slice architecture implementation. Recommended complete version.
+```
+git diff origin/no-di origin/pure-di
+```
 
 ## Not covered in this project
 
 These topics will possibly be treated in more depth in future projects, but were left out of this project to keep it focused.
 
-- Testing (only a little included)
+- Testing in depth (basic HTTP tests are included starting with `pure-di`)
 - Validation and error handling patterns (only a little included)
 - Authentication and authorization
 - Logging
