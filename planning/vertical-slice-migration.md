@@ -26,7 +26,7 @@ Students know SQL but are new to dependency injection.
 
 1. **Preserve the old work (done).** On GitHub, rename `no-di`, `pure-di`, `di-container`, and `sqlite-ado` with an `-old` suffix. Copy `main` to `main-old`; `main` keeps its name because it is the default branch.
 2. **Verify (done).** Confirm all five `-old` branches exist on GitHub before removing anything.
-3. **Clear `main`.** Update the README with the new lessons and remove the old code.
+3. **Clear `main` (done).** Update the README with the new lessons and remove the old code.
 4. **Build `single-file`, then `no-di`.** In `no-di`, do one slice end to end (`CreateBird`), agree on its shape, then add the rest.
 5. **Continue in order.** Finish each lesson before branching the next one from it.
 6. **Finish up.** Delete the `-old` branches and remove this folder.
