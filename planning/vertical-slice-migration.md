@@ -12,21 +12,22 @@ Students know SQL but are new to dependency injection.
 
 | Order | Branch | Starts from | New idea |
 |---|---|---|---|
-| 1 | `no-di` | `main` | HTTP, routing, and slices, with a static in-memory store |
-| 2 | `pure-di` | `no-di` | Passing dependencies in by hand; first HTTP tests |
-| 3 | `di-container` | `pure-di` | Letting the container do the wiring |
-| 4 | `sqlite-ado` | `di-container` | SQL, schema, and constraints from C# |
-| 5 | `sqlite-dapper` | `sqlite-ado` | Less mapping code |
-| 6 | `postgres-dapper` | `sqlite-dapper` | A database server |
-| 7 | `sqlite-ef-core` | `sqlite-ado` | A full ORM, as an alternative to Dapper |
-| 8 | `layered` | `postgres-dapper` | The same API organized by layer |
+| 1 | `single-file` | `main` | HTTP, routing, JSON, and status codes, with a few bird endpoints in `Program.cs` |
+| 2 | `no-di` | `single-file` | Slices and the full set of endpoints, with a static in-memory store |
+| 3 | `pure-di` | `no-di` | Passing dependencies in by hand; first HTTP tests, each with a fresh store |
+| 4 | `di-container` | `pure-di` | Letting the container do the wiring |
+| 5 | `sqlite-ado` | `di-container` | SQL, schema, and constraints from C# |
+| 6 | `sqlite-dapper` | `sqlite-ado` | Less mapping code |
+| 7 | `postgres-dapper` | `sqlite-dapper` | A database server, and `async` (earlier lessons stay synchronous) |
+| 8 | `sqlite-ef-core` | `sqlite-ado` | A full ORM, as an alternative to Dapper |
+| 9 | `layered` | `postgres-dapper` | The same API organized by layer |
 
 ## Cutover steps
 
 1. **Preserve the old work (done).** On GitHub, rename `no-di`, `pure-di`, `di-container`, and `sqlite-ado` with an `-old` suffix. Copy `main` to `main-old`; `main` keeps its name because it is the default branch.
 2. **Verify (done).** Confirm all five `-old` branches exist on GitHub before removing anything.
 3. **Clear `main`.** Update the README with the new lessons and remove the old code.
-4. **Build `no-di`.** Do one slice end to end (`CreateBird`), agree on its shape, then add the rest.
+4. **Build `single-file`, then `no-di`.** In `no-di`, do one slice end to end (`CreateBird`), agree on its shape, then add the rest.
 5. **Continue in order.** Finish each lesson before branching the next one from it.
 6. **Finish up.** Delete the `-old` branches and remove this folder.
 
