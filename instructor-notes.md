@@ -1,4 +1,6 @@
-# Module pacing
+# Instructor Notes
+
+## Module pacing
 
 Teach one module per branch for an eight-week course. The exception is that `sqlite-dapper` can be taught in the same module as `sqlite-ado` as a small add-on. It's very light. Most of the module's time should go to `sqlite-ado`.
 
