@@ -1,40 +1,38 @@
-# Learning Goals: `single-file`
+# Learning Goals: `no-di`
 
-This lesson goes from the starter app created by `dotnet new web` to the small API in `Program.cs`. It introduces .NET, some C#, and HTTP together, so a working understanding of each is enough. Later lessons build on all of them.
-
-## Before the lesson
-
-Students should have the [required software](https://software-resilience-reliability-book.github.io/srr-book/builds/required-software/) and Postman installed, and should know how to [use the debugger](https://software-resilience-reliability-book.github.io/srr-book/builds/understanding-the-debugger/).
+This lesson starts from the single file in `single-file` and grows it into the full API, with every endpoint for birds and regions. One file is no longer enough, so the code is reorganized into vertical slices: one file for each thing the API does.
 
 ## Learning goals
 
 After this lesson, students should be able to:
 
-- Create a web app from the starter template, run it, and reach it from a browser.
-- Explain the components that the .NET Framework uses to build and run a web app, such as the WebApplicationBuilder and WebApplication classes.
-- Follow a request through the debugger, from the matching route to the response.
-- Add a similar GET or POST endpoint as those shown in the lesson.
+- Find the code for any endpoint by starting from its route in `Program.cs`.
+- Explain what a vertical slice is, and what belongs in a slice or in `Shared`.
+- Add a new slice and map a route to it.
+- Explain what it means for the data store to be static, and one drawback of that.
 
 ## Key concepts
 
+**Organizing code**
+
+- Each slice has its own file, which holds the request shape, the checks, and the handler for one operation.
+- `Program.cs` configures the app and lists the routes. It no longer contains the handlers.
+- Code that several slices need, such as the data store, goes in `Shared`.
+- Namespaces match the folders, and `using` makes a namespace's types available.
+
 **.NET and C#**
 
-- A web app is configured, built, given its routes, and then run.
-- Routes are configured via the .NET `Map` methods, which accept a route pattern and a lambda handler function.
-- Routes return a .NET `Results` type, which corresponds to an HTTP status code.
-- The live application is accessed via a URL and a port.
-- Lambdas, records, and generic lists such as `List<Bird>` are used throughout the file.
-- Data held in memory is lost when the app stops.
+- A route can be given a named method, such as `CreateBird.Handle`, instead of a lambda.
+- A static class is used without creating an object, so the whole app shares one copy of its data.
+- Each slice uses the static store by name. That is simple, but it ties the slices to that one store. The next lesson addresses this.
 
 **HTTP**
 
-- Each HTTP request points to an endpoint in the application.
-- The HTTP request method says what kind of action is requested: GET reads, and POST creates.
-- The HTTP request may or may not contain JSON data in the body section, depending on the action.
-- The HTTP response status code reports the result: `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, or `409 Conflict`.
-- The HTTP response may or may not return JSON data in the body section.
+- PUT updates an existing item, and DELETE removes one.
+- A query string, such as `/birds?regionId=1`, filters a list.
 
 **API design**
 
-- Paths follow a conventions with endpoints naming the thing to be fetched or operated on, such as `/birds` and `/birds/{id}`.
-- The server never trusts input from the client, so it checks for missing and duplicate values.
+- Birds and regions have a many-to-many relationship. Each bird keeps a list of region ids.
+- A response can differ from what is stored. Getting one bird returns the names of its regions, not only their ids.
+- Some rules involve more than one type of data: a region cannot be deleted while it still has birds.
