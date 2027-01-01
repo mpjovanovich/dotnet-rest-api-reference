@@ -1,3 +1,4 @@
+using System.Data;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -14,6 +15,6 @@ internal static class RegionQueries
         command.Parameters.AddWithValue("@id", id);
 
         using var reader = command.ExecuteReader();
-        return reader.Read() ? new Region(reader.GetInt32(0), reader.GetString(1)) : null;
+        return reader.Read() ? new Region(reader.GetInt32("id"), reader.GetString("name")) : null;
     }
 }

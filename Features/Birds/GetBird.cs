@@ -1,3 +1,4 @@
+using System.Data;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -37,7 +38,7 @@ internal static class GetBird
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            regions.Add(new Region(reader.GetInt32(0), reader.GetString(1)));
+            regions.Add(new Region(reader.GetInt32("id"), reader.GetString("name")));
         }
 
         return regions;

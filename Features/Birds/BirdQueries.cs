@@ -1,3 +1,4 @@
+using System.Data;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -24,10 +25,15 @@ internal static class BirdQueries
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            bird ??= new Bird(reader.GetInt32(0), reader.GetString(1), reader.GetString(2), [], reader.GetString(3));
-            if (!reader.IsDBNull(4))
+            bird ??= new Bird(
+                reader.GetInt32("id"),
+                reader.GetString("common_name"),
+                reader.GetString("species"),
+                [],
+                reader.GetString("image_url"));
+            if (!reader.IsDBNull("region_id"))
             {
-                bird.RegionIds.Add(reader.GetInt32(4));
+                bird.RegionIds.Add(reader.GetInt32("region_id"));
             }
         }
 

@@ -49,6 +49,7 @@ if (app.Environment.IsDevelopment())
     // The database keeps its data between runs, so only fill it when it is empty.
     using var countCommand = connection.CreateCommand();
     countCommand.CommandText = "SELECT COUNT(*) FROM regions";
+
     if (Convert.ToInt32(countCommand.ExecuteScalar()) == 0)
     {
         using var insertCommand = connection.CreateCommand();

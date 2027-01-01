@@ -1,120 +1,220 @@
-# Learning Goals: `di-container`
+# Learning Goals: `sqlite-ado`
 
-In `pure-di`, `Program.cs` created the stores and passed them to every slice by hand. In this lesson, a container does that work instead.
+Until now, the birds and regions were kept in memory, so they were lost whenever the app stopped. In this lesson they move into a **SQLite** database, which keeps its data in a file named `birds.db`.
 
-The **dependency injection container** is an object that .NET provides. We tell it which classes our app uses. When some code needs one of them, the container supplies an object of that class.
+We interface with the database using **ADO.NET**, the basic set of database classes in .NET. With ADO.NET we write the SQL ourselves, and we turn the results into objects ourselves.
 
-The idea of dependency injection is the same as before, and so is the API. Only `Program.cs` has changed in this branch.
+The API has the same endpoints as before. The store classes are gone, and each slice now runs its own SQL.
 
 ## Learning goals
 
 After this lesson, students should be able to:
 
-- Explain what a DI container does, and what it replaces from `pure-di`.
-- Register a class with the container, and use it in a slice.
-- Explain what the singleton lifetime means, and why the stores need it.
-- Understand when to use alternative lifetimes such as Scoped and Transient.
+- Find the external packages that a project depends on.
+- Explain when a database connection is opened and closed, and what is responsible for doing it.
+- Use SQL parameters, and explain why they matter.
+- Explain what a transaction does, and when one is needed.
+- Read a SQL result set, and turn its rows into objects.
 
 ## Resources
 
-- [Service lifetimes](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes)
+- [Microsoft.Data.Sqlite overview](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/)
+- [The `using` statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using)
 
 ## Where to focus
 
-### 1. The stores are registered with the container
+### 1. The project has an external dependency
 
-[Program.cs, lines 15-16](Program.cs#L15-L16)
+[DotnetRestApiReference.csproj, line 13](DotnetRestApiReference.csproj#L13)
 
-```csharp
-builder.Services.AddSingleton<RegionStore>();
-builder.Services.AddSingleton<BirdStore>();
+```xml
+<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
 ```
 
-These lines **register** the stores with the container. Registering doesn't create a store. It tells the container, "when some code asks for a `BirdStore`, supply one."
-
-The container creates the store the first time it is needed, so we no longer write `new BirdStore()` ourselves. Unlike the static stores in `no-di`, it is still an ordinary object that gets passed to the code that uses it.
-
-`Program.cs` is still the _composition root_. It now describes the dependencies that should be supplied when asked for later in the program instead of creating them directly.
+The classes that interface with the SQLite database are not built into .NET. They come from a **package**, which is code that someone else has published for others to use. The `.csproj` file lists each package that the project needs, and `dotnet build` downloads any that are missing.
 
 _Related Questions_
 
-- After these two lines run, does a `BirdStore` object exist yet? Find the line in `Program.cs` that first causes one to be created.
+- Why might the team that maintains the `Microsoft.Data.Sqlite` release a new version of that package? Would we want to update it in our project if they did?
 
-### 2. The container supplies the dependencies
+### 2. The schema describes the data
 
-[Program.cs, line 45](Program.cs#L45)
+[Shared/schema.sql, lines 13-18](Shared/schema.sql#L13-L18)
 
-```csharp
-app.MapPost("/birds", CreateBird.Handle);
+```sql
+-- A bird can live in many regions, and a region can have many birds.
+CREATE TABLE IF NOT EXISTS bird_regions (
+    bird_id INTEGER NOT NULL REFERENCES birds (id),
+    region_id INTEGER NOT NULL REFERENCES regions (id),
+    PRIMARY KEY (bird_id, region_id)
+);
 ```
 
-[CreateBird.cs, line 9](./Features/Birds/CreateBird.cs#L9)
+The app runs this file every time it starts. `IF NOT EXISTS` means that the tables are only created the first time.
 
-```csharp
-public static IResult Handle(Request request, BirdStore birdStore, RegionStore regionStore)
-```
-
-We no longer need to manually create the data store objects in advance, as with `new BirdStore()`, and pass them into the endpoint handlers.
-
-When a request arrives, .NET finds a value for each parameter of `CreateBird.Handle`. `BirdStore` and `RegionStore` are registered, so it asks the container for them. `Request` is not registered, so it is read from the body of the HTTP request.
+In C#, a bird holds a list of region ids. A database column holds a single value, so the list becomes a table of its own, with one row for each bird and region pair.
 
 _Related Questions_
 
-- What would happen in the CreateBird handler if we didn't include the `builder.Services.AddSingleton<BirdStore>();` line in Program.cs?
+- If a client creates a bird that lives in three regions, how many rows are added to each table - birds, regions, and bird_regions?
+- `CreateRegion.cs` checks for a duplicate name in the code, and the `regions` table also places a `UNIQUE` constraint on `name`. Why is it a good idea to have both checks in place?
+- As a developer how can you run your own ad-hoc SQL queries against the database? Make sure that you're able to do so using VS Code extensions or other database software.
 
-### 3. A lifetime says how long an object is kept
+### 3. Each request gets its own connection
 
-[Program.cs, lines 13-16](Program.cs#L13-L16)
+[Program.cs, lines 16-21](Program.cs#L16-L21)
 
 ```csharp
-// Registers the stores with the container. Singleton means that it creates one
-// of each and shares it, which our in-memory stores need to keep their data.
-builder.Services.AddSingleton<RegionStore>();
-builder.Services.AddSingleton<BirdStore>();
+builder.Services.AddScoped(_ =>
+{
+    var connection = new SqliteConnection(connectionString);
+    connection.Open();
+    return connection;
+});
 ```
 
-When code asks for an object, should the container supply a new one or reuse one? The **lifetime** decides. .NET has three:
+A database connection must be **opened** before it is used, and should always be **closed** when the work is done. An app that leaves connections open can eventually run out of them.
 
-- **Singleton:** One instance for as long as the app (web server) runs.
-- **Scoped:** One instance per HTTP request.
-- **Transient:** A new instance every time the container resolves the type.
+Here the DI container does both jobs. The connection is **scoped**, so the container supplies one for each request that needs it, and closes it when that request ends. This is why no slice opens or closes a connection.
 
-The birds are kept inside instance of the data store class that is shared across the whole application (for many web requests). This is why we use the Singleton scope.
+In this call to `AddScoped` we provide a lambda function with instructions on how to create and return the connection whenever a `SqliteConnection` is requested.
 
 _Related Questions_
 
-- Change `AddSingleton` to `AddScoped` or `AddTransient` for both stores, and run the app.
-  - Add a new bird. What does `GET /birds` return afterwards?
-  - Why is this the case?
-- Which lifetime would you choose for each of these, and why?
-  - A class that collects log messages from several other classes during a single request, then writes them out together at the end.
-  - A small class that formats a bird's name and stores no persistent data.
+- Remove the line `connection.Open();`, run the app, and send `GET /regions`. What does the error say? Put the line back afterward.
+- The stores in `di-container` were singletons. What could go wrong if we used the `AddSingleton` lifetime, and every user's request shared one connection?
 
-### 4. Startup code can ask the container directly
+### 4. `using` closes a connection when the containing scope ends
 
-[Program.cs, lines 28-29](Program.cs#L28-L29)
+[Program.cs, lines 31-39](Program.cs#L31-L39)
 
 ```csharp
-var regionStore = app.Services.GetRequiredService<RegionStore>();
-var birdStore = app.Services.GetRequiredService<BirdStore>();
+using (var connection = new SqliteConnection(connectionString))
+{
+    connection.Open();
+
+    var schemaPath = Path.Combine(app.Environment.ContentRootPath, "Shared", "schema.sql");
+    using var command = connection.CreateCommand();
+    command.CommandText = File.ReadAllText(schemaPath);
+    command.ExecuteNonQuery();
+}
 ```
 
-The rule for dependency injection using a DI container is:
+An object created with `using` is **disposed** (cleaned up) as soon as the program leaves the curly braces that contain it, even if there was an error. Disposing a connection closes it. There are two ways to write it:
 
-> Methods declare what they need, and the container provides them.
+- `using (...) { }` has its own curly braces, and the object is disposed at the end of them.
+- `using var` has no braces of its own, so the object is disposed at the end of the closest braces around it.
 
-The startup data (_seed data_) is initialized in `Program.cs` so that developers have some values to work with. This code asks the container for the stores directly because it is not inside a method that .NET calls, so the container can't automatically provide them. This is a special case, and not the norm.
+This is different from the `using` lines at the top of a file, which let us use classes from other namespaces. Those operate more like `import` statements that you may have seen in other languages.
 
 _Related Questions_
 
-- Remove the line that registers `BirdStore`, and run the app. What does the error message say? Put the line back afterward.
+- Look at the using statement on line 54 of `Program.cs`, which creates the `insertCommand` object. On which line is its connection closed?
+
+### 5. Values are passed to SQL as parameters
+
+[Features/Regions/CreateRegion.cs, lines 38-41](Features/Regions/CreateRegion.cs#L38-L41)
+
+```csharp
+using var command = connection.CreateCommand();
+command.CommandText = "INSERT INTO regions (name) VALUES (@name) RETURNING id";
+command.Parameters.AddWithValue("@name", name);
+var id = Convert.ToInt32(command.ExecuteScalar());
+```
+
+`@name` is a **parameter**. It marks where a value belongs, and the value is sent separately from the SQL. The database treats it only as data, and never runs it as SQL.
+
+The name comes from the client, so it could contain anything. If we built the SQL by joining strings together, a client could add SQL of their own. This attack is called **SQL injection**.
+
+_Related Questions_
+
+- Send `POST /regions` with the body below, and then `GET /regions`. What was saved? What was the client trying to do?
+
+  ```json
+  { "name": "Hawaii'); DROP TABLE regions; --" }
+  ```
+
+### 6. A transaction saves everything or nothing
+
+[Features/Birds/CreateBird.cs, lines 52-53](Features/Birds/CreateBird.cs#L52-L53)
+
+```csharp
+// The transaction saves the bird and its regions together, or not at all.
+using var transaction = connection.BeginTransaction();
+```
+
+[Features/Birds/CreateBird.cs, lines 64-68](Features/Birds/CreateBird.cs#L64-L68)
+
+```csharp
+var id = Convert.ToInt32(command.ExecuteScalar());
+
+BirdQueries.AddRegions(id, regionIds, connection);
+
+transaction.Commit();
+```
+
+A **transaction** groups a set of changes together. They only become permanent at `Commit`. If the code never gets that far, the database undoes all of them.
+
+Creating a bird adds a row to `birds`, and then adds its rows to `bird_regions`. If something failed in between, we would be left with a bird that is missing its regions.
+
+_Related Questions_
+
+- Add `throw new Exception("Something went wrong");` just above `transaction.Commit();`. Run the app, create a bird, and then list the birds. Was it saved? What would have happened without the transaction? Remove the line afterward.
+- `CreateRegion` does not use a transaction. Why doesn't it need one?
+
+### 7. A query returns a result set
+
+[Features/Regions/ListRegions.cs, lines 13-23](Features/Regions/ListRegions.cs#L13-L23)
+
+```csharp
+using var command = connection.CreateCommand();
+command.CommandText = "SELECT id, name FROM regions ORDER BY id";
+
+var regions = new List<Region>();
+using var reader = command.ExecuteReader();
+while (reader.Read())
+{
+    regions.Add(new Region(reader.GetInt32("id"), reader.GetString("name")));
+}
+
+return regions;
+```
+
+A `SELECT` returns a **result set**: rows and columns, like a small table.
+
+| id  | name                  |
+| --- | --------------------- |
+| 1   | Eastern United States |
+| 2   | Central United States |
+| 3   | Western United States |
+
+The **reader** goes through the result set one row at a time. Each call to `Read()` moves to the next row, and returns `false` when there are no more. For each row, we read the columns by name and use them to create a `Region`.
+
+_Related Questions_
+
+- Run the query in `GetById` in `BirdQueries.cs` for the Mourning Dove, by hand or on paper. How many rows does it return? How does the code turn them into one bird?
 
 ### What to skim (optional)
 
-The slices, the stores, and the tests are the same as in `pure-di`. The slices already listed what they needed, so they do not care whether `Program.cs` or the container supplies it.
+The other slices follow the same pattern: `Handle` lists the steps, and the private methods below it run the SQL. Queries that more than one slice needs are in `BirdQueries.cs` and `RegionQueries.cs`.
 
-Take note that these did not have to change - that's the point of this branch! The DI container provides values to the handler methods.
+Each test in the test project now creates its own database file, and deletes it at the end.
+
+To start over with the original data, stop the app, delete `birds.db`, and run the app again.
 
 ## Understanding the branch
 
-- What did we gain by using a container? How might this be helpful when the application grows large enough to contain many dependencies, or when dependency lifetimes vary?
+[Features/Birds/ListBirds.cs, lines 10-17](Features/Birds/ListBirds.cs#L10-L17)
+
+```csharp
+public static IResult Handle(int? regionId, SqliteConnection connection)
+{
+    var birds = GetAll(regionId, connection)
+        .Select(BirdResponse.From)
+        .ToList();
+
+    return Results.Ok(birds);
+}
+```
+
+- The `.Select(BirdResponse.From).ToList()` part of this method changes the shape of the output. Explain why we don't just return the List that is returned by `GetAll(regionId, connection)`.
