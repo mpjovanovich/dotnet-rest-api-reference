@@ -10,17 +10,17 @@ This is a rebuild, not a port. We start from the simplest lesson and work up, co
 
 Students know SQL but are new to dependency injection.
 
-| Order | Branch | Starts from | New idea |
-|---|---|---|---|
-| 1 | `single-file` | `main` | HTTP, routing, JSON, and status codes, with a few bird endpoints in `Program.cs` |
-| 2 | `no-di` | `single-file` | Slices and the full set of endpoints, with a static in-memory store |
-| 3 | `pure-di` | `no-di` | Passing dependencies in by hand; first HTTP tests, each with a fresh store |
-| 4 | `di-container` | `pure-di` | Letting the container do the wiring |
-| 5 | `sqlite-ado` | `di-container` | SQL, schema, and constraints from C# |
-| 6 | `sqlite-dapper` | `sqlite-ado` | Less mapping code |
-| 7 | `postgres-dapper` | `sqlite-dapper` | A database server, and `async` (earlier lessons stay synchronous) |
-| 8 | `sqlite-ef-core` | `sqlite-ado` | A full ORM, as an alternative to Dapper |
-| 9 | `layered` | `postgres-dapper` | The same API organized by layer |
+| Order | Branch            | Starts from       | New idea                                                                         |
+| ----- | ----------------- | ----------------- | -------------------------------------------------------------------------------- |
+| 1     | `single-file`     | `main`            | HTTP, routing, JSON, and status codes, with a few bird endpoints in `Program.cs` |
+| 2     | `no-di`           | `single-file`     | Slices and the full set of endpoints, with a static in-memory store              |
+| 3     | `pure-di`         | `no-di`           | Passing dependencies in by hand; first HTTP tests, each with a fresh store       |
+| 4     | `di-container`    | `pure-di`         | Letting the container do the wiring                                              |
+| 5     | `sqlite-ado`      | `di-container`    | SQL, schema, and constraints from C#                                             |
+| 6     | `sqlite-dapper`   | `sqlite-ado`      | Less mapping code                                                                |
+| 7     | `postgres-dapper` | `sqlite-dapper`   | A database server, and `async` (earlier lessons stay synchronous)                |
+| 8     | `sqlite-ef-core`  | `sqlite-ado`      | A full ORM, as an alternative to Dapper                                          |
+| 9     | `layered`         | `postgres-dapper` | The same API organized by layer                                                  |
 
 ## Cutover steps
 
@@ -42,3 +42,7 @@ Students know SQL but are new to dependency injection.
 
 - **We work in this repository.** The `-old` branches stay available as context until the migration is finished.
 - **`main` is a table of contents.** It holds the README, which guides students through the lesson branches, and no lesson code. This planning folder also lives there until the migration ends.
+
+## TODO
+
+Each branch needs a `lesson-structure.md` file. It will contain guidance aimed at both instructors and students. It should show what key ideas should be outlined in the particular branch, as well as which contextual topice (e.g. HTTP status codes) should be covered while teaching the branch. We will need to figure out how to avoid frontloading contextual topics on the first branch.
