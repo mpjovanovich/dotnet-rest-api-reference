@@ -57,6 +57,12 @@ app.Run();
 
 The builder is used to configure the app, and `Build` creates it. The routes are added next, and then `Run` starts the app, which listens for requests until it is stopped. Here it listens at `http://localhost:5001`, where `5001` is the port.
 
+You can run the application with the following command in the terminal:
+
+```
+dotnet run --project src/DotnetRestApiReference
+```
+
 _Related Questions_
 
 - What type of object is returned by `builder.Build`? What is a quick way to check this? Hint: hover over the method and look at the tooltip.
