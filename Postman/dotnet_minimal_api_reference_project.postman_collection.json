@@ -15,10 +15,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/regions",
+              "raw": "http://localhost:5001/regions",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "regions"
               ]
@@ -32,10 +34,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/regions/1",
+              "raw": "http://localhost:5001/regions/1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "regions",
                 "1"
@@ -59,10 +63,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/regions",
+              "raw": "http://localhost:5001/regions",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "regions"
               ]
@@ -85,10 +91,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/regions/1",
+              "raw": "http://localhost:5001/regions/1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "regions",
                 "1"
@@ -112,10 +120,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/regions/1",
+              "raw": "http://localhost:5001/regions/1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "regions",
                 "1"
@@ -135,10 +145,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/birds",
+              "raw": "http://localhost:5001/birds",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds"
               ]
@@ -152,10 +164,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/birds?regionId=1",
+              "raw": "http://localhost:5001/birds?regionId=1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds"
               ],
@@ -175,10 +189,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/birds/1",
+              "raw": "http://localhost:5001/birds/1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds",
                 "1"
@@ -202,10 +218,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/birds",
+              "raw": "http://localhost:5001/birds",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds"
               ]
@@ -228,10 +246,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/birds/1",
+              "raw": "http://localhost:5001/birds/1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds",
                 "1"
@@ -255,10 +275,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/birds/2",
+              "raw": "http://localhost:5001/birds/2",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds",
                 "2"
@@ -268,12 +290,6 @@
           "response": []
         }
       ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "base_url",
-      "value": "http://localhost:5001"
     }
   ]
 }
