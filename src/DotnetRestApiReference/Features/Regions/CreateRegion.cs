@@ -1,3 +1,4 @@
+using Dapper;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -26,19 +27,14 @@ internal static class CreateRegion
 
     private static bool IsDuplicate(string name, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM regions WHERE name = @name";
-        command.Parameters.AddWithValue("@name", name);
-
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+        return connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM regions WHERE name = @name", new { name }) > 0;
     }
 
     private static Region Add(string name, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "INSERT INTO regions (name) VALUES (@name) RETURNING id";
-        command.Parameters.AddWithValue("@name", name);
-        var id = Convert.ToInt32(command.ExecuteScalar());
+        var id = connection.ExecuteScalar<long>(
+            "INSERT INTO regions (name) VALUES (@name) RETURNING id", new { name });
 
         return new Region(id, name);
     }

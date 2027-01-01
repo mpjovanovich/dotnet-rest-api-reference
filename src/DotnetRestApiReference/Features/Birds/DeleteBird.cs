@@ -4,7 +4,7 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class DeleteBird
 {
-    public static IResult Handle(int id, SqliteConnection connection)
+    public static IResult Handle(long id, SqliteConnection connection)
     {
         var bird = BirdQueries.GetById(id, connection);
         if (bird is null)
@@ -19,7 +19,7 @@ internal static class DeleteBird
         return Results.Ok(BirdResponse.From(bird));
     }
 
-    private static void Delete(int id, SqliteConnection connection)
+    private static void Delete(long id, SqliteConnection connection)
     {
         using var transaction = connection.BeginTransaction();
 

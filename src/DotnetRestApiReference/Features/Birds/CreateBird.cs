@@ -5,7 +5,7 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class CreateBird
 {
-    internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+    internal record Request(string CommonName, string Species, List<long> RegionIds, string ImageUrl);
 
     public static IResult Handle(Request request, SqliteConnection connection)
     {
@@ -47,7 +47,7 @@ internal static class CreateBird
     }
 
     private static Bird Add(
-        string commonName, string species, List<int> regionIds, string imageUrl, SqliteConnection connection)
+        string commonName, string species, List<long> regionIds, string imageUrl, SqliteConnection connection)
     {
         // The transaction saves the bird and its regions together, or not at all.
         using var transaction = connection.BeginTransaction();
@@ -61,7 +61,7 @@ internal static class CreateBird
         command.Parameters.AddWithValue("@commonName", commonName);
         command.Parameters.AddWithValue("@species", species);
         command.Parameters.AddWithValue("@imageUrl", imageUrl);
-        var id = Convert.ToInt32(command.ExecuteScalar());
+        var id = Convert.ToInt64(command.ExecuteScalar());
 
         BirdQueries.AddRegions(id, regionIds, connection);
 

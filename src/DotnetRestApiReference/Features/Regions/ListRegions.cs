@@ -1,4 +1,4 @@
-using System.Data;
+using Dapper;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -10,16 +10,6 @@ internal static class ListRegions
 
     private static List<Region> GetAll(SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT id, name FROM regions ORDER BY id";
-
-        var regions = new List<Region>();
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            regions.Add(new Region(reader.GetInt32("id"), reader.GetString("name")));
-        }
-
-        return regions;
+        return connection.Query<Region>("SELECT id, name FROM regions ORDER BY id").ToList();
     }
 }

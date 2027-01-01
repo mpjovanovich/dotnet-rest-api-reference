@@ -1,3 +1,3 @@
 namespace DotnetRestApiReference.Shared;
 
-internal record Region(int Id, string Name);
+internal record Region(long Id, string Name);

@@ -6,9 +6,9 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class GetBird
 {
-    internal record Response(int Id, string CommonName, string Species, List<Region> Regions, string ImageUrl);
+    internal record Response(long Id, string CommonName, string Species, List<Region> Regions, string ImageUrl);
 
-    public static IResult Handle(int id, SqliteConnection connection)
+    public static IResult Handle(long id, SqliteConnection connection)
     {
         var bird = BirdQueries.GetById(id, connection);
         if (bird is null)
@@ -22,7 +22,7 @@ internal static class GetBird
             bird.Id, bird.CommonName, bird.Species, regions, $"/images/{bird.ImageUrl}"));
     }
 
-    private static List<Region> GetRegions(int birdId, SqliteConnection connection)
+    private static List<Region> GetRegions(long birdId, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = """
@@ -38,7 +38,7 @@ internal static class GetBird
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            regions.Add(new Region(reader.GetInt32("id"), reader.GetString("name")));
+            regions.Add(new Region(reader.GetInt64("id"), reader.GetString("name")));
         }
 
         return regions;

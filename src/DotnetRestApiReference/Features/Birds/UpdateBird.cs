@@ -5,9 +5,9 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class UpdateBird
 {
-    internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+    internal record Request(string CommonName, string Species, List<long> RegionIds, string ImageUrl);
 
-    public static IResult Handle(int id, Request request, SqliteConnection connection)
+    public static IResult Handle(long id, Request request, SqliteConnection connection)
     {
         // Check for empty required fields
         if (string.IsNullOrEmpty(request.CommonName)
@@ -43,7 +43,7 @@ internal static class UpdateBird
     }
 
     // exceptId keeps a bird from counting as a duplicate of itself.
-    private static bool IsDuplicate(string commonName, string species, int exceptId, SqliteConnection connection)
+    private static bool IsDuplicate(string commonName, string species, long exceptId, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = """

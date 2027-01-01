@@ -8,7 +8,7 @@ namespace DotnetRestApiReference.Features.Birds;
 // needs stays in that slice.
 internal static class BirdQueries
 {
-    public static Bird? GetById(int id, SqliteConnection connection)
+    public static Bird? GetById(long id, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = """
@@ -26,21 +26,21 @@ internal static class BirdQueries
         while (reader.Read())
         {
             bird ??= new Bird(
-                reader.GetInt32("id"),
+                reader.GetInt64("id"),
                 reader.GetString("common_name"),
                 reader.GetString("species"),
                 [],
                 reader.GetString("image_url"));
             if (!reader.IsDBNull("region_id"))
             {
-                bird.RegionIds.Add(reader.GetInt32("region_id"));
+                bird.RegionIds.Add(reader.GetInt64("region_id"));
             }
         }
 
         return bird;
     }
 
-    public static bool RegionExists(int id, SqliteConnection connection)
+    public static bool RegionExists(long id, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM regions WHERE id = @id";
@@ -49,7 +49,7 @@ internal static class BirdQueries
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
-    public static void AddRegions(int birdId, List<int> regionIds, SqliteConnection connection)
+    public static void AddRegions(long birdId, List<long> regionIds, SqliteConnection connection)
     {
         foreach (var regionId in regionIds)
         {

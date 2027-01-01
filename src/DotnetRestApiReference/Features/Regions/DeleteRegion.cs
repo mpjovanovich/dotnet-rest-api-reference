@@ -1,10 +1,11 @@
+using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace DotnetRestApiReference.Features.Regions;
 
 internal static class DeleteRegion
 {
-    public static IResult Handle(int id, SqliteConnection connection)
+    public static IResult Handle(long id, SqliteConnection connection)
     {
         var region = RegionQueries.GetById(id, connection);
         if (region is null)
@@ -23,20 +24,14 @@ internal static class DeleteRegion
         return Results.Ok(region);
     }
 
-    private static bool HasBirds(int id, SqliteConnection connection)
+    private static bool HasBirds(long id, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM bird_regions WHERE region_id = @id";
-        command.Parameters.AddWithValue("@id", id);
-
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+        return connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM bird_regions WHERE region_id = @id", new { id }) > 0;
     }
 
-    private static void Delete(int id, SqliteConnection connection)
+    private static void Delete(long id, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM regions WHERE id = @id";
-        command.Parameters.AddWithValue("@id", id);
-        command.ExecuteNonQuery();
+        connection.Execute("DELETE FROM regions WHERE id = @id", new { id });
     }
 }

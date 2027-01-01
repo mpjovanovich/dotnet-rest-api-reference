@@ -7,7 +7,7 @@ namespace DotnetRestApiReference.Features.Birds;
 internal static class ListBirds
 {
     // regionId comes from the query string, as in /birds?regionId=1
-    public static IResult Handle(int? regionId, SqliteConnection connection)
+    public static IResult Handle(long? regionId, SqliteConnection connection)
     {
         var birds = GetAll(regionId, connection)
             .Select(BirdResponse.From)
@@ -16,7 +16,7 @@ internal static class ListBirds
         return Results.Ok(birds);
     }
 
-    private static List<Bird> GetAll(int? regionId, SqliteConnection connection)
+    private static List<Bird> GetAll(long? regionId, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = """
@@ -38,7 +38,7 @@ internal static class ListBirds
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            var id = reader.GetInt32("id");
+            var id = reader.GetInt64("id");
             if (current is null || current.Id != id)
             {
                 current = new Bird(
@@ -53,7 +53,7 @@ internal static class ListBirds
             // A bird with no regions still gets one row, with a null region_id.
             if (!reader.IsDBNull("region_id"))
             {
-                current.RegionIds.Add(reader.GetInt32("region_id"));
+                current.RegionIds.Add(reader.GetInt64("region_id"));
             }
         }
 
