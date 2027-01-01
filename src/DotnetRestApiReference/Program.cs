@@ -30,7 +30,7 @@ if (app.Environment.IsDevelopment())
 // ////////////////////////////////////////////////////////////
 // MAP EACH ROUTE TO ITS SLICE
 // ////////////////////////////////////////////////////////////
-// Each lambda passes its slice the stores that it needs.
+// In the below code we "manually" pass the data stores to each handler.
 app.MapGet("/birds", (int? regionId) => ListBirds.Handle(regionId, birdStore));
 app.MapGet("/birds/{id}", (int id) => GetBird.Handle(id, birdStore, regionStore));
 app.MapPost("/birds", (CreateBird.Request request) => CreateBird.Handle(request, birdStore, regionStore));
