@@ -59,10 +59,18 @@ if (app.Environment.IsDevelopment())
     {
         using var insertCommand = connection.CreateCommand();
         insertCommand.CommandText = """
-            INSERT INTO regions (name) VALUES
-                ('Eastern United States'),
-                ('Central United States'),
-                ('Western United States')
+            INSERT INTO regions (id, name) VALUES
+                (1, 'Eastern United States'),
+                (2, 'Central United States'),
+                (3, 'Western United States');
+
+            INSERT INTO birds (id, common_name, species, image_url) VALUES
+                (1, 'Northern Cardinal', 'Cardinalis cardinalis', 'northern-cardinal.jpg'),
+                (2, 'Mourning Dove', 'Zenaida macroura', 'mourning-dove.jpg');
+
+            INSERT INTO bird_regions (bird_id, region_id) VALUES
+                (1, 1), (1, 2),
+                (2, 1), (2, 2), (2, 3);
             """;
         insertCommand.ExecuteNonQuery();
     }

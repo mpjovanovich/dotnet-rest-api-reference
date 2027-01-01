@@ -19,7 +19,7 @@ internal static class CreateBird
         }
 
         // Check for invalid region ids
-        if (request.RegionIds.Any(id => !RegionExists(id, connection)))
+        if (request.RegionIds.Any(id => !BirdQueries.RegionExists(id, connection)))
         {
             return Results.BadRequest("Invalid region ids");
         }
@@ -34,15 +34,6 @@ internal static class CreateBird
         var bird = Add(request.CommonName, request.Species, regionIds, request.ImageUrl, connection);
 
         return Results.Created($"/birds/{bird.Id}", BirdResponse.From(bird));
-    }
-
-    private static bool RegionExists(int id, SqliteConnection connection)
-    {
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM regions WHERE id = @id";
-        command.Parameters.AddWithValue("@id", id);
-
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
     private static bool IsDuplicate(string commonName, string species, SqliteConnection connection)
@@ -61,25 +52,18 @@ internal static class CreateBird
         // The transaction saves the bird and its regions together, or not at all.
         using var transaction = connection.BeginTransaction();
 
-        using var birdCommand = connection.CreateCommand();
-        birdCommand.CommandText = """
+        using var command = connection.CreateCommand();
+        command.CommandText = """
             INSERT INTO birds (common_name, species, image_url)
             VALUES (@commonName, @species, @imageUrl)
             RETURNING id
             """;
-        birdCommand.Parameters.AddWithValue("@commonName", commonName);
-        birdCommand.Parameters.AddWithValue("@species", species);
-        birdCommand.Parameters.AddWithValue("@imageUrl", imageUrl);
-        var id = Convert.ToInt32(birdCommand.ExecuteScalar());
+        command.Parameters.AddWithValue("@commonName", commonName);
+        command.Parameters.AddWithValue("@species", species);
+        command.Parameters.AddWithValue("@imageUrl", imageUrl);
+        var id = Convert.ToInt32(command.ExecuteScalar());
 
-        foreach (var regionId in regionIds)
-        {
-            using var regionCommand = connection.CreateCommand();
-            regionCommand.CommandText = "INSERT INTO bird_regions (bird_id, region_id) VALUES (@birdId, @regionId)";
-            regionCommand.Parameters.AddWithValue("@birdId", id);
-            regionCommand.Parameters.AddWithValue("@regionId", regionId);
-            regionCommand.ExecuteNonQuery();
-        }
+        BirdQueries.AddRegions(id, regionIds, connection);
 
         transaction.Commit();
 
