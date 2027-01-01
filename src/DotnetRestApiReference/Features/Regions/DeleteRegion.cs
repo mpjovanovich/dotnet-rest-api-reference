@@ -4,7 +4,7 @@ namespace DotnetRestApiReference.Features.Regions;
 
 internal static class DeleteRegion
 {
-    public static IResult Handle(int id)
+    public static IResult Handle(long id)
     {
         var region = RegionStore.GetById(id);
         if (region is null)

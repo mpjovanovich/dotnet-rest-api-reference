@@ -4,7 +4,7 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class CreateBird
 {
-    internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+    internal record Request(string CommonName, string Species, List<long> RegionIds, string ImageUrl);
 
     public static IResult Handle(Request request)
     {

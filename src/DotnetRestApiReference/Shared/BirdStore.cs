@@ -4,7 +4,7 @@ namespace DotnetRestApiReference.Shared;
 // It is static, so the whole application shares one list of birds.
 internal static class BirdStore
 {
-    private static int _nextId = 1;
+    private static long _nextId = 1;
     private static readonly List<Bird> _birds = new()
     {
         // Fake some startup data
@@ -14,13 +14,13 @@ internal static class BirdStore
 
     public static List<Bird> GetAll() => _birds;
 
-    public static Bird? GetById(int id) => _birds.FirstOrDefault(b => b.Id == id);
+    public static Bird? GetById(long id) => _birds.FirstOrDefault(b => b.Id == id);
 
     // When updating, exceptId keeps a bird from counting as a duplicate of itself.
-    public static bool IsDuplicate(string commonName, string species, int? exceptId = null) =>
+    public static bool IsDuplicate(string commonName, string species, long? exceptId = null) =>
         _birds.Any(b => b.Id != exceptId && (b.CommonName == commonName || b.Species == species));
 
-    public static Bird Add(string commonName, string species, List<int> regionIds, string imageUrl)
+    public static Bird Add(string commonName, string species, List<long> regionIds, string imageUrl)
     {
         var bird = new Bird(_nextId++, commonName, species, regionIds, imageUrl);
         _birds.Add(bird);
@@ -33,5 +33,5 @@ internal static class BirdStore
         _birds[index] = bird;
     }
 
-    public static void Delete(int id) => _birds.RemoveAll(b => b.Id == id);
+    public static void Delete(long id) => _birds.RemoveAll(b => b.Id == id);
 }

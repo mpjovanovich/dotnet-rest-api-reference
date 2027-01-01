@@ -2,7 +2,7 @@ namespace DotnetRestApiReference.Shared;
 
 internal static class RegionStore
 {
-    private static int _nextId = 1;
+    private static long _nextId = 1;
     private static readonly List<Region> _regions = new()
     {
         // Fake some startup data
@@ -13,9 +13,9 @@ internal static class RegionStore
 
     public static List<Region> GetAll() => _regions;
 
-    public static Region? GetById(int id) => _regions.FirstOrDefault(r => r.Id == id);
+    public static Region? GetById(long id) => _regions.FirstOrDefault(r => r.Id == id);
 
-    public static bool IsDuplicate(string name, int? exceptId = null) =>
+    public static bool IsDuplicate(string name, long? exceptId = null) =>
         _regions.Any(r => r.Id != exceptId && r.Name == name);
 
     public static Region Add(string name)
@@ -31,5 +31,5 @@ internal static class RegionStore
         _regions[index] = region;
     }
 
-    public static void Delete(int id) => _regions.RemoveAll(r => r.Id == id);
+    public static void Delete(long id) => _regions.RemoveAll(r => r.Id == id);
 }

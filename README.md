@@ -38,7 +38,7 @@ _Related Questions_
 [Features/Birds/CreateBird.cs, lines 7-9](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L7-L9)
 
 ```csharp
-internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+internal record Request(string CommonName, string Species, List<long> RegionIds, string ImageUrl);
 
 public static IResult Handle(Request request)
 ```
@@ -78,7 +78,7 @@ Our data store is just that: an in-memory List holding the birds and regions. Th
 ```csharp
 internal static class BirdStore
 {
-    private static int _nextId = 1;
+    private static long _nextId = 1;
     private static readonly List<Bird> _birds = new()
 ```
 
@@ -101,7 +101,7 @@ _Related Questions_
 [Shared/Bird.cs, line 3](src/DotnetRestApiReference/Shared/Bird.cs#L3)
 
 ```csharp
-internal record Bird(int Id, string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+internal record Bird(long Id, string CommonName, string Species, List<long> RegionIds, string ImageUrl);
 ```
 
 [Features/Birds/GetBird.cs, lines 17-19](src/DotnetRestApiReference/Features/Birds/GetBird.cs#L17-L19)
