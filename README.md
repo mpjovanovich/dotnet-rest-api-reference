@@ -21,7 +21,7 @@ C# is a statically typed language: every variable has a type that is known befor
 Students also need a strong understanding of object-oriented programming (OOP): classes, objects, constructors, methods, properties, and the difference between static and instance members. These lessons use OOP throughout but do not teach it. Students should be able to answer these questions before starting:
 
 - What is the difference between a class and an object?
-- In `new Bird(1, "Eastern Bluebird", "Sialia sialis")`, what is being created, and what are the values in parentheses used for? Find the constructor function in the codebase that is actually being called.
+- In `new Bird(1, "Eastern Bluebird", "Sialia sialis")`, what is being created, and what are the values in parentheses used for? Find the constructor function in the codebase that is actually being called. Hint: `Bird` is a record, so its constructor doesn't look like a typical one. Check the bottom of `Program.cs`.
 - `CreateBuilder` is a static method, called on the `WebApplication` class itself. `Build` is an instance method, called on the `builder` object. What is the difference?
 
 ## Learning goals
@@ -113,7 +113,7 @@ For the snippet:
 var bird = birds.FirstOrDefault(b => b.Id == id);
 ```
 
-- Where does `id` come from?
+- In `b.Id == id`, what is the difference between `b.Id` and `id`? Where does each value come from?
 - Write the equivalent `for` loop instead of using the `FirstOrDefault` extension method.
 
 ### 4. A POST request sends data to the server
