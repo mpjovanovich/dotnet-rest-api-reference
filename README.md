@@ -56,7 +56,7 @@ The last lesson, `layered`, organizes the same API by technical role instead, so
 
 ## Lessons
 
-Work through the branches in order. All of them are currently **planned**; this list will be updated as each one is finished.
+Work through the branches in order.
 
 | #   | Branch            | Builds on         | New idea                                       |
 | --- | ----------------- | ----------------- | ---------------------------------------------- |
