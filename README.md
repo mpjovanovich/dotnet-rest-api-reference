@@ -65,7 +65,7 @@ Not every part of this slice is in this file. Its route is in `Program.cs`, and 
 
 _Related Questions_
 
-- Find each `return` in this file. What would a client have to send to reach each one? In other words, what is the endpoint mapping for each?
+- Find each `return` in this file. What would a client have to send to reach each one?
 
 ### 3. The slices share one static store
 
@@ -134,7 +134,7 @@ _Related Questions_
 
 ### What to skim (optional)
 
-The remaining slices repeat these patterns;and `RegionStore` works like `BirdStore`.
+The remaining slices repeat these patterns, and `RegionStore` works like `BirdStore`.
 
 `ListBirds` shows how to use an optional filter from the URL, as in `/birds?regionId=1`.
 
