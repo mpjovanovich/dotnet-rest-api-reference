@@ -27,7 +27,7 @@ app.MapGet("/birds", () => Results.Ok(birds));
 // ////////////////////////////////////////////////////////////
 // GET BIRD BY ID
 // ////////////////////////////////////////////////////////////
-app.MapGet("/birds/{id}", (int id) =>
+app.MapGet("/birds/{id}", (long id) =>
 {
     var bird = birds.FirstOrDefault(b => b.Id == id);
     if (bird is null)
@@ -70,7 +70,7 @@ app.Run();
 // DEFINE SUPPORTING RECORD TYPES
 // ////////////////////////////////////////////////////////////
 // Bird object
-internal record Bird(int Id, string CommonName, string Species);
+internal record Bird(long Id, string CommonName, string Species);
 
 // Bird request shape
 internal record CreateBirdRequest(string CommonName, string Species);

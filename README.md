@@ -89,7 +89,7 @@ _Related Questions_
 [Program.cs, lines 30-39](src/DotnetRestApiReference/Program.cs#L30-L39)
 
 ```csharp
-app.MapGet("/birds/{id}", (int id) =>
+app.MapGet("/birds/{id}", (long id) =>
 {
     var bird = birds.FirstOrDefault(b => b.Id == id);
     if (bird is null)
