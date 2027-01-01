@@ -96,6 +96,8 @@ Dapper replaces the handwritten conversion code. The slices still contain their 
 
 ### 7. postgres-dapper
 
+TODO prior to building: students are going to struggle with running Postgres in a container. Even though this is a highly valuable exercise that they really need, we may have to compromise. I'm assuming that's why the EF Core branch went back to sqlite.
+
 SQLite is replaced with Postgres, which runs as a separate database server. The application now waits on another program for every query, so the database code becomes `async`. This lets the API handle other requests while it waits.
 
 ### 8. sqlite-ef-core
