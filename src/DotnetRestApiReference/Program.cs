@@ -11,7 +11,7 @@ var app = builder.Build();
 // ////////////////////////////////////////////////////////////
 // CREATE AN INITIAL BIRD
 // ////////////////////////////////////////////////////////////
-// This is just a prototype in-memory store; we will later use a real database
+// This is just a simple in-memory store; we will later use a real database
 var nextId = 1;
 var birds = new List<Bird>
 {
