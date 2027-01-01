@@ -10,19 +10,19 @@ Each lesson is a separate branch that introduces one new idea. This `main` branc
 
 The API is the backend for a small bird wiki.
 
-| Request | What it does |
-|---|---|
-| `GET /birds` | List all birds |
-| `GET /birds?regionId=1` | List only the birds in one region |
-| `GET /birds/{id}` | Get one bird, including the names of its regions |
-| `POST /birds` | Create a bird |
-| `PUT /birds/{id}` | Update a bird |
-| `DELETE /birds/{id}` | Delete a bird |
-| `GET /regions` | List all regions |
-| `GET /regions/{id}` | Get one region |
-| `POST /regions` | Create a region |
-| `PUT /regions/{id}` | Update a region |
-| `DELETE /regions/{id}` | Delete a region, unless it still has birds |
+| Request                 | What it does                                     |
+| ----------------------- | ------------------------------------------------ |
+| `GET /birds`            | List all birds                                   |
+| `GET /birds?regionId=1` | List only the birds in one region                |
+| `GET /birds/{id}`       | Get one bird, including the names of its regions |
+| `POST /birds`           | Create a bird                                    |
+| `PUT /birds/{id}`       | Update a bird                                    |
+| `DELETE /birds/{id}`    | Delete a bird                                    |
+| `GET /regions`          | List all regions                                 |
+| `GET /regions/{id}`     | Get one region                                   |
+| `POST /regions`         | Create a region                                  |
+| `PUT /regions/{id}`     | Update a region                                  |
+| `DELETE /regions/{id}`  | Delete a region, unless it still has birds       |
 
 A bird can live in several regions, and a region can have many birds.
 
@@ -58,17 +58,17 @@ The last lesson, `layered`, organizes the same API by technical role instead, so
 
 Work through the branches in order. All of them are currently **planned**; this list will be updated as each one is finished.
 
-| # | Branch | Builds on | New idea |
-|---|---|---|---|
-| 1 | `single-file` | | HTTP requests, routing, JSON, and status codes |
-| 2 | `no-di` | `single-file` | Organizing code into slices |
-| 3 | `pure-di` | `no-di` | Dependency injection by hand |
-| 4 | `di-container` | `pure-di` | Dependency injection with a container |
-| 5 | `sqlite-ado` | `di-container` | Using a database with ADO.NET |
-| 6 | `sqlite-dapper` | `sqlite-ado` | Mapping query results with Dapper |
-| 7 | `postgres-dapper` | `sqlite-dapper` | Moving to a database server, and `async` code |
-| 8 | `sqlite-ef-core` | `sqlite-ado` | Using a full ORM, EF Core |
-| 9 | `layered` | `postgres-dapper` | Layered architecture |
+| #   | Branch            | Builds on         | New idea                                       |
+| --- | ----------------- | ----------------- | ---------------------------------------------- |
+| 1   | `single-file`     |                   | HTTP requests, routing, JSON, and status codes |
+| 2   | `no-di`           | `single-file`     | Organizing code into slices                    |
+| 3   | `pure-di`         | `no-di`           | Dependency injection by hand                   |
+| 4   | `di-container`    | `pure-di`         | Dependency injection with a container          |
+| 5   | `sqlite-ado`      | `di-container`    | Using a database with ADO.NET                  |
+| 6   | `sqlite-dapper`   | `sqlite-ado`      | Mapping query results with Dapper              |
+| 7   | `postgres-dapper` | `sqlite-dapper`   | Moving to a database server, and `async` code  |
+| 8   | `sqlite-ef-core`  | `sqlite-ado`      | Using a full ORM, EF Core                      |
+| 9   | `layered`         | `postgres-dapper` | Layered architecture                           |
 
 ### 1. single-file
 
