@@ -16,10 +16,15 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<RegionStore>();
 builder.Services.AddSingleton<BirdStore>();
 
-// Scoped means that each request gets its own connection, which the container
-// closes when the request ends.
+// Scoped means that each request gets its own connection. The container closes
+// it when the request ends.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddScoped(_ => new SqliteConnection(connectionString));
+builder.Services.AddScoped(_ =>
+{
+    var connection = new SqliteConnection(connectionString);
+    connection.Open();
+    return connection;
+});
 
 var app = builder.Build();
 
