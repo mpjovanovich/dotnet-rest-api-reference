@@ -23,7 +23,7 @@ After this lesson, students should be able to:
 
 ### 1. The stores are registered with the container
 
-[Program.cs, lines 15-16](Program.cs#L15-L16)
+[Program.cs, lines 15-16](src/DotnetRestApiReference/Program.cs#L15-L16)
 
 ```csharp
 builder.Services.AddSingleton<RegionStore>();
@@ -42,13 +42,13 @@ _Related Questions_
 
 ### 2. The container supplies the dependencies
 
-[Program.cs, line 45](Program.cs#L45)
+[Program.cs, line 40](src/DotnetRestApiReference/Program.cs#L40)
 
 ```csharp
 app.MapPost("/birds", CreateBird.Handle);
 ```
 
-[CreateBird.cs, line 9](./Features/Birds/CreateBird.cs#L9)
+[CreateBird.cs, line 9](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L9)
 
 ```csharp
 public static IResult Handle(Request request, BirdStore birdStore, RegionStore regionStore)
@@ -60,11 +60,11 @@ When a request arrives, .NET finds a value for each parameter of `CreateBird.Han
 
 _Related Questions_
 
-- What would happen in the CreateBird handler if we didn't include the `builder.Services.AddSingleton<BirdStore>();` line in Program.cs?
+- Find this same `POST /birds` route in the `pure-di` version of `Program.cs`. It used a lambda. What was the lambda doing, and why don't we need it anymore?
 
 ### 3. A lifetime says how long an object is kept
 
-[Program.cs, lines 13-16](Program.cs#L13-L16)
+[Program.cs, lines 13-16](src/DotnetRestApiReference/Program.cs#L13-L16)
 
 ```csharp
 // Registers the stores with the container. Singleton means that it creates one
@@ -79,12 +79,12 @@ When code asks for an object, should the container supply a new one or reuse one
 - **Scoped:** One instance per HTTP request.
 - **Transient:** A new instance every time the container resolves the type.
 
-The birds are kept inside instance of the data store class that is shared across the whole application (for many web requests). This is why we use the Singleton scope.
+The birds are kept inside an instance of the data store class that is shared across the whole application (for many web requests). This is why we use the Singleton scope.
 
 _Related Questions_
 
-- Change `AddSingleton` to `AddScoped` or `AddTransient` for both stores, and run the app.
-  - Add a new bird. What does `GET /birds` return afterwards?
+- Change `AddSingleton` to `AddTransient` for both stores, and run the app. Change it back afterward.
+  - Add a new bird with an empty list of regions (`"regionIds": []`). What does `GET /birds` return afterwards?
   - Why is this the case?
 - Which lifetime would you choose for each of these, and why?
   - A class that collects log messages from several other classes during a single request, then writes them out together at the end.
@@ -92,7 +92,7 @@ _Related Questions_
 
 ### 4. Startup code can ask the container directly
 
-[Program.cs, lines 28-29](Program.cs#L28-L29)
+[Program.cs, lines 28-29](src/DotnetRestApiReference/Program.cs#L28-L29)
 
 ```csharp
 var regionStore = app.Services.GetRequiredService<RegionStore>();
