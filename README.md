@@ -38,7 +38,7 @@ var birdStore = new BirdStore();
 
 _Related Questions_
 
-- Why do we keep the data store objects, BirdStore and RegionStore, in Program.cs? What would happen if each handler kept its own instance of a data store?
+- How many `BirdStore` objects exist while the app runs? If you created a second one, would it contain the same birds?
 
 ### 2. A slice asks for what it needs
 
@@ -102,7 +102,7 @@ Each test in the test project launches its own independent instance of the web a
 
 _Related Questions_
 
-- What is the advantage of having automated tests in place rather than having developers manually test changes as they are added?
+- Suppose all the tests shared one set of stores, as they would in `no-di`. Which tests could affect each other, and how?
 
 ### 5. A test sends requests, as a client would
 
