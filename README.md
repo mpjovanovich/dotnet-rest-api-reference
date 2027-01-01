@@ -17,7 +17,7 @@ After this lesson, students should be able to:
 
 ### 1. A route points to a slice
 
-[Program.cs, lines 20-24](Program.cs#L20-L24)
+[Program.cs, lines 20-24](src/DotnetRestApiReference/Program.cs#L20-L24)
 
 ```csharp
 app.MapGet("/birds", ListBirds.Handle);
@@ -35,7 +35,7 @@ _Related Questions_
 
 ### 2. A slice covers one operation from request to data
 
-[Features/Birds/CreateBird.cs, lines 7-9](Features/Birds/CreateBird.cs#L7-L9)
+[Features/Birds/CreateBird.cs, lines 7-9](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L7-L9)
 
 ```csharp
 internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
@@ -43,7 +43,7 @@ internal record Request(string CommonName, string Species, List<int> RegionIds, 
 public static IResult Handle(Request request)
 ```
 
-[Features/Birds/CreateBird.cs, lines 26-34](Features/Birds/CreateBird.cs#L26-L34)
+[Features/Birds/CreateBird.cs, lines 26-34](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L26-L34)
 
 ```csharp
 // Check if bird unique constraints are met
@@ -73,7 +73,7 @@ A _data store_ is a general term for the type of data storage in an application.
 
 Our data store is just that: an in-memory List holding the birds and regions. The `BirdStore` and `RegionStore` classes simply wrap that list and add some functionality to increment the ID field when new objects are added.
 
-[Shared/BirdStore.cs, lines 5-8](Shared/BirdStore.cs#L5-L8)
+[Shared/BirdStore.cs, lines 5-8](src/DotnetRestApiReference/Shared/BirdStore.cs#L5-L8)
 
 ```csharp
 internal static class BirdStore
@@ -82,7 +82,7 @@ internal static class BirdStore
     private static readonly List<Bird> _birds = new()
 ```
 
-[Features/Birds/CreateBird.cs, line 32](Features/Birds/CreateBird.cs#L32)
+[Features/Birds/CreateBird.cs, line 32](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L32)
 
 ```csharp
 var bird = BirdStore.Add(request.CommonName, request.Species, request.RegionIds, request.ImageUrl);
@@ -98,13 +98,13 @@ _Related Questions_
 
 ### 4. A response can differ from what is stored
 
-[Shared/Bird.cs, line 3](Shared/Bird.cs#L3)
+[Shared/Bird.cs, line 3](src/DotnetRestApiReference/Shared/Bird.cs#L3)
 
 ```csharp
 internal record Bird(int Id, string CommonName, string Species, List<int> RegionIds, string ImageUrl);
 ```
 
-[Features/Birds/GetBird.cs, lines 17-19](Features/Birds/GetBird.cs#L17-L19)
+[Features/Birds/GetBird.cs, lines 17-19](src/DotnetRestApiReference/Features/Birds/GetBird.cs#L17-L19)
 
 ```csharp
 var regions = RegionStore.GetAll()
@@ -120,7 +120,7 @@ _Related Questions_
 
 ### 5. A rule can involve more than one kind of data
 
-[Features/Regions/DeleteRegion.cs, lines 15-19](Features/Regions/DeleteRegion.cs#L15-L19)
+[Features/Regions/DeleteRegion.cs, lines 15-19](src/DotnetRestApiReference/Features/Regions/DeleteRegion.cs#L15-L19)
 
 ```csharp
 // Check if region has birds
@@ -146,4 +146,4 @@ The remaining slices repeat these patterns, and `RegionStore` works like `BirdSt
 
 - Suppose the API needs an endpoint that counts the birds in a region. Which files would you add, and which would need changes?
 - Why does all of the data disappear when the app stops? What technique could be used to keep it?
-- Look at line 21 of `GetBird.cs`. What is the path, relative to the root, of the image file for the "Northern Cardinal" bird? Hint: check the `BirdStore` file.
+- Look at line 22 of `GetBird.cs`. What is the path, relative to the root, of the image file for the "Northern Cardinal" bird? Hint: check the `BirdStore` file.
