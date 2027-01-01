@@ -18,7 +18,7 @@ After this lesson, students should be able to:
 
 ### 1. A store is now an ordinary object
 
-[Shared/BirdStore.cs, lines 4-7](Shared/BirdStore.cs#L4-L7)
+[Shared/BirdStore.cs, lines 4-7](src/DotnetRestApiReference/Shared/BirdStore.cs#L4-L7)
 
 ```csharp
 internal class BirdStore
@@ -27,7 +27,7 @@ internal class BirdStore
     private readonly List<Bird> _birds = new();
 ```
 
-[Program.cs, lines 22-23](Program.cs#L22-L23)
+[Program.cs, lines 22-23](src/DotnetRestApiReference/Program.cs#L22-L23)
 
 ```csharp
 var regionStore = new RegionStore();
@@ -42,7 +42,7 @@ _Related Questions_
 
 ### 2. A slice asks for what it needs
 
-[Features/Birds/CreateBird.cs, line 9](Features/Birds/CreateBird.cs#L9)
+[Features/Birds/CreateBird.cs, line 9](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L9)
 
 ```csharp
 public static IResult Handle(Request request, BirdStore birdStore, RegionStore regionStore)
@@ -58,7 +58,7 @@ _Related Questions_
 
 ### 3. `Program.cs` passes the stores into the handlers
 
-[Program.cs, line 42](Program.cs#L42)
+[Program.cs, line 36](src/DotnetRestApiReference/Program.cs#L36)
 
 ```csharp
 app.MapPost("/birds", (CreateBird.Request request) => CreateBird.Handle(request, birdStore, regionStore));
