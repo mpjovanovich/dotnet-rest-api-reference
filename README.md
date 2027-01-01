@@ -25,7 +25,7 @@ After this lesson, students should be able to:
 
 ### 1. The project has an external dependency
 
-[DotnetRestApiReference.csproj, line 13](DotnetRestApiReference.csproj#L13)
+[DotnetRestApiReference.csproj, line 11](src/DotnetRestApiReference/DotnetRestApiReference.csproj#L11)
 
 ```xml
 <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
@@ -39,7 +39,7 @@ _Related Questions_
 
 ### 2. The schema describes the data
 
-[Shared/schema.sql, lines 13-18](Shared/schema.sql#L13-L18)
+[Shared/schema.sql, lines 13-18](src/DotnetRestApiReference/Shared/schema.sql#L13-L18)
 
 ```sql
 -- A bird can live in many regions, and a region can have many birds.
@@ -62,7 +62,7 @@ _Related Questions_
 
 ### 3. Each request gets its own connection
 
-[Program.cs, lines 16-21](Program.cs#L16-L21)
+[Program.cs, lines 17-22](src/DotnetRestApiReference/Program.cs#L17-L22)
 
 ```csharp
 builder.Services.AddScoped(_ =>
@@ -86,7 +86,7 @@ _Related Questions_
 
 ### 4. `using` closes a connection when the containing scope ends
 
-[Program.cs, lines 31-39](Program.cs#L31-L39)
+[Program.cs, lines 32-40](src/DotnetRestApiReference/Program.cs#L32-L40)
 
 ```csharp
 using (var connection = new SqliteConnection(connectionString))
@@ -109,11 +109,11 @@ This is different from the `using` lines at the top of a file, which let us use 
 
 _Related Questions_
 
-- Look at the using statement on line 54 of `Program.cs`, which creates the `insertCommand` object. On which line is its connection closed?
+- Look at line 47 of `Program.cs`, which creates the connection for the startup data with `using var`. On which line is that connection closed?
 
 ### 5. Values are passed to SQL as parameters
 
-[Features/Regions/CreateRegion.cs, lines 38-41](Features/Regions/CreateRegion.cs#L38-L41)
+[Features/Regions/CreateRegion.cs, lines 38-41](src/DotnetRestApiReference/Features/Regions/CreateRegion.cs#L38-L41)
 
 ```csharp
 using var command = connection.CreateCommand();
@@ -136,14 +136,14 @@ _Related Questions_
 
 ### 6. A transaction saves everything or nothing
 
-[Features/Birds/CreateBird.cs, lines 52-53](Features/Birds/CreateBird.cs#L52-L53)
+[Features/Birds/CreateBird.cs, lines 52-53](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L52-L53)
 
 ```csharp
 // The transaction saves the bird and its regions together, or not at all.
 using var transaction = connection.BeginTransaction();
 ```
 
-[Features/Birds/CreateBird.cs, lines 64-68](Features/Birds/CreateBird.cs#L64-L68)
+[Features/Birds/CreateBird.cs, lines 64-68](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L64-L68)
 
 ```csharp
 var id = Convert.ToInt32(command.ExecuteScalar());
@@ -164,7 +164,7 @@ _Related Questions_
 
 ### 7. A query returns a result set
 
-[Features/Regions/ListRegions.cs, lines 13-23](Features/Regions/ListRegions.cs#L13-L23)
+[Features/Regions/ListRegions.cs, lines 13-23](src/DotnetRestApiReference/Features/Regions/ListRegions.cs#L13-L23)
 
 ```csharp
 using var command = connection.CreateCommand();
@@ -200,11 +200,11 @@ The other slices follow the same pattern: `Handle` lists the steps, and the priv
 
 Each test in the test project now creates its own database file, and deletes it at the end.
 
-To start over with the original data, stop the app, delete `birds.db`, and run the app again.
+To start over with the original data, stop the app, delete `birds.db` from the `src/DotnetRestApiReference` folder, and run the app again.
 
 ## Understanding the branch
 
-[Features/Birds/ListBirds.cs, lines 10-17](Features/Birds/ListBirds.cs#L10-L17)
+[Features/Birds/ListBirds.cs, lines 10-17](src/DotnetRestApiReference/Features/Birds/ListBirds.cs#L10-L17)
 
 ```csharp
 public static IResult Handle(int? regionId, SqliteConnection connection)
