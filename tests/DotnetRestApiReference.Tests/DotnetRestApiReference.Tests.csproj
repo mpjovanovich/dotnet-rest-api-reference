@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\DotnetRestApiReference.csproj" />
+    <ProjectReference Include="..\..\src\DotnetRestApiReference\DotnetRestApiReference.csproj" />
   </ItemGroup>
 
 </Project>
