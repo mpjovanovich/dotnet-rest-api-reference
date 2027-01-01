@@ -4,9 +4,9 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class UpdateBird
 {
-    internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+    internal record Request(string CommonName, string Species, List<long> RegionIds, string ImageUrl);
 
-    public static IResult Handle(int id, Request request, BirdStore birdStore, RegionStore regionStore)
+    public static IResult Handle(long id, Request request, BirdStore birdStore, RegionStore regionStore)
     {
         // Check for empty required fields
         if (string.IsNullOrEmpty(request.CommonName)

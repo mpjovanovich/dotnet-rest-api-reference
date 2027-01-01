@@ -4,9 +4,9 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class GetBird
 {
-    internal record Response(int Id, string CommonName, string Species, List<Region> Regions, string ImageUrl);
+    internal record Response(long Id, string CommonName, string Species, List<Region> Regions, string ImageUrl);
 
-    public static IResult Handle(int id, BirdStore birdStore, RegionStore regionStore)
+    public static IResult Handle(long id, BirdStore birdStore, RegionStore regionStore)
     {
         var bird = birdStore.GetById(id);
         if (bird is null)

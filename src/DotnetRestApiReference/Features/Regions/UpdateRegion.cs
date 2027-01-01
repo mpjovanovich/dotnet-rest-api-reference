@@ -6,7 +6,7 @@ internal static class UpdateRegion
 {
     internal record Request(string Name);
 
-    public static IResult Handle(int id, Request request, RegionStore regionStore)
+    public static IResult Handle(long id, Request request, RegionStore regionStore)
     {
         if (string.IsNullOrEmpty(request.Name))
         {
