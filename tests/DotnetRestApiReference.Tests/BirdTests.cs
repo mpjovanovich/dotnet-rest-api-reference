@@ -37,6 +37,7 @@ public class BirdTests : IDisposable
         return region!.Id;
     }
 
+    // This posts the same JSON that a calling client would use in the live application
     private Task<HttpResponseMessage> PostCardinal(int regionId) =>
         _client.PostAsJsonAsync("/birds", new
         {

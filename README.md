@@ -1,145 +1,152 @@
-# Learning Goals: `no-di`
+# Learning Goals: `pure-di`
 
-The API from `single-file` grows here to its full set of endpoints for birds and regions. One file is no longer enough, so the code is reorganized into **vertical slices**. A vertical slice is all the code for one operation, such as creating a bird, from the incoming request down to the data.
+In `no-di`, every slice used the same static stores by name. In this lesson the stores become ordinary objects, which are created in one place and passed to the slices that need them. This is called **dependency injection (DI)**. It is called "pure" here because it is done by hand, without a tool to help (which we will use in the next branch).
 
-This branch has many more files than the last one, but most of them repeat the same pattern. Follow the guide below instead of reading every file.
+The API itself does not change: the same requests get the same responses. What changes is how the parts of the code are connected, and that makes it possible to add the first automated tests.
 
 ## Learning goals
 
 After this lesson, students should be able to:
 
-- Find the code behind any endpoint.
-- Explain what belongs in a slice, and what belongs in `Shared`.
-- Add a new slice and give it a route.
-- Explain how the slices share data, and one drawback of doing it this way.
+- Explain what a dependency is, and what it means to inject one.
+- Explain what the _composition root_ of an application is.
+- Find where the app creates its stores, and follow one from there into a slice.
+- Explain why injected stores are easier to test than static ones.
+- Run the tests, and write a similar one.
 
 ## Where to focus
 
-### 1. A route points to a slice
+### 1. A store is now an ordinary object
 
-[Program.cs, lines 20-24](Program.cs#L20-L24)
+[Shared/BirdStore.cs, lines 4-7](Shared/BirdStore.cs#L4-L7)
 
 ```csharp
-app.MapGet("/birds", ListBirds.Handle);
-app.MapGet("/birds/{id}", GetBird.Handle);
-app.MapPost("/birds", CreateBird.Handle);
-app.MapPut("/birds/{id}", UpdateBird.Handle);
-app.MapDelete("/birds/{id}", DeleteBird.Handle);
+internal class BirdStore
+{
+    private int _nextId = 1;
+    private readonly List<Bird> _birds = new();
 ```
 
-Each route is the starting point of one slice: it connects a request to the method that handles it. In `single-file`, that handler was written here as a lambda. Now it is a named method in its own file, so this list works as a map of the whole API. Two request methods are new: PUT updates an existing bird, and DELETE removes one.
+[Program.cs, lines 22-23](Program.cs#L22-L23)
+
+```csharp
+var regionStore = new RegionStore();
+var birdStore = new BirdStore();
+```
+
+`BirdStore` is no longer static. Each `BirdStore` object has its own list of birds, and nothing exists until `new` creates one. `Program.cs` creates one store of each kind when the app starts.
 
 _Related Questions_
 
-- A client sends `PUT /birds/2`. Which file handles it?
+- Why do we keep the data store objects, BirdStore and RegionStore, in Program.cs? What would happen if each handler kept its own instance of a data store?
 
-### 2. A slice covers one operation from request to data
+### 2. A slice asks for what it needs
 
-[Features/Birds/CreateBird.cs, lines 7-9](Features/Birds/CreateBird.cs#L7-L9)
+[Features/Birds/CreateBird.cs, line 9](Features/Birds/CreateBird.cs#L9)
 
 ```csharp
-internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
-
-public static IResult Handle(Request request)
+public static IResult Handle(Request request, BirdStore birdStore, RegionStore regionStore)
 ```
 
-[Features/Birds/CreateBird.cs, lines 26-34](Features/Birds/CreateBird.cs#L26-L34)
+A **dependency** is something that a piece of code needs in order to do its work. This slice needs both stores, so both are parameters. In `no-di`, this line mentioned only `request`, and the stores were hidden in the body of the method.
+
+The slice does not create the stores or know where they come from. It only uses what it is given.
+
+_Related Questions_
+
+- Compare the first line of `Handle` in some of the endpoint handlers such as `ListBirds.cs` and `DeleteRegion.cs`. Identify the dependencies in each.
+
+### 3. `Program.cs` passes the stores into the handlers
+
+[Program.cs, line 42](Program.cs#L42)
+
+```csharp
+app.MapPost("/birds", (CreateBird.Request request) => CreateBird.Handle(request, birdStore, regionStore));
+```
+
+Here the dependencies are passed to the method that uses them. `Program.cs` is the _composition root_ - the piece that gathers all of the dependencies for the whole application and injects them into the components that need them.
+
+_Related Questions_
+
+- Put a breakpoint in `CreateBird.Handle` and send a `POST /birds` request. Which of the three arguments came from the client, and which came from `Program.cs`?
+- What would go wrong if this lambda passed `new BirdStore()` instead of `birdStore`?
+
+### 4. Each test gets its own stores
+
+[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 13-21](tests/DotnetRestApiReference.Tests/BirdTests.cs#L13-L21)
+
+```csharp
+// xUnit runs this constructor before each test, so every test gets its own
+// copy of the app with new, empty data stores.
+public BirdTests()
+{
+    // Any environment other than Development leaves out the startup data.
+    _app = new WebApplicationFactory<Program>()
+        .WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
+    _client = _app.CreateClient();
+}
+```
+
+This branch contains a test project, which is used to verify that the application is working as expected. These tests are run using the `dotnet test` commmand on the CLI.
+
+This command executes any function with a `[Fact]` attribute above it:
+
+[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 66-67](tests/DotnetRestApiReference.Tests/BirdTests.cs#L13-L21)
+
+```csharp
+[Fact]
+public async Task creating_a_duplicate_bird_is_rejected()
+```
+
+Each test in the test project launches its own independent instance of the web application, which creates new, empty stores. This way each test acts like using the `dotnet run` command, starting the application from scratch.
+
+_Related Questions_
+
+- What is the advantage of having automated tests in place rather than having developers manually test changes as they are added?
+
+### 5. A test sends requests, as a client would
+
+[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 66-79](tests/DotnetRestApiReference.Tests/BirdTests.cs#L66-L79)
+
+```csharp
+[Fact]
+public async Task creating_a_duplicate_bird_is_rejected()
+{
+    // Arrange
+    var regionId = await CreateRegion();
+    var first = await PostCardinal(regionId);
+
+    // Act
+    var second = await PostCardinal(regionId);
+
+    // Assert
+    Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+    Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+}
+```
+
+A test has three parts. **Arrange** sets up the situation, **act** does the thing being tested, and **assert** checks the result. This one does in code what you could do by hand in Postman.
+
+Sending a request takes time, and `await` waits for the response. A later lesson explains `async` and `await`, so for now it is enough to follow the pattern.
+
+_Related Questions_
 
 ```csharp
 // Check if bird unique constraints are met
-if (BirdStore.IsDuplicate(request.CommonName, request.Species))
+if (birdStore.IsDuplicate(request.CommonName, request.Species))
 {
     return Results.Conflict("Bird common name and species must be unique");
 }
-
-var bird = BirdStore.Add(request.CommonName, request.Species, request.RegionIds, request.ImageUrl);
-
-return Results.Created($"/birds/{bird.Id}", BirdResponse.From(bird));
 ```
 
-Follow the operation from top to bottom: the request comes in, the data is checked, the bird is saved, and a response goes back. The slice is called "vertical" because it cuts through all of those steps for a single operation. The alternative is to group code by its job, with all of the request handling in one place and all of the data access in another. The last lesson, `layered`, does that.
-
-Code that changes together stays together, so a change to how birds are created should mostly affect this file. Slices also avoid calling each other, so that changing one is less likely to break another.
-
-Not every part of this slice is in this file. Its route is in `Program.cs`, and the code that stores the data is in `Shared`, because other slices use it too.
-
-_Related Questions_
-
-- Find each `return` in this file. What would a client have to send to reach each one?
-
-### 3. The slices share one static store
-
-[Shared/BirdStore.cs, lines 5-8](Shared/BirdStore.cs#L5-L8)
-
-```csharp
-internal static class BirdStore
-{
-    private static int _nextId = 1;
-    private static readonly List<Bird> _birds = new()
-```
-
-[Features/Birds/CreateBird.cs, line 32](Features/Birds/CreateBird.cs#L32)
-
-```csharp
-var bird = BirdStore.Add(request.CommonName, request.Species, request.RegionIds, request.ImageUrl);
-```
-
-Several slices need the list of birds, so it is in `Shared` instead of in any one slice. The class is static, which means there is only one list for the whole app, and any slice can use it by name.
-
-This is simple, but it has a drawback. The first line of `Handle` mentions only `request`, so you cannot tell that the method also depends on `BirdStore` without reading further. The next lesson fixes this.
-
-_Related Questions_
-
-- After `CreateBird` adds a bird, why does `ListBirds` then see it when called?
-
-### 4. A response can differ from what is stored
-
-[Shared/Bird.cs, line 3](Shared/Bird.cs#L3)
-
-```csharp
-internal record Bird(int Id, string CommonName, string Species, List<int> RegionIds, string ImageUrl);
-```
-
-[Features/Birds/GetBird.cs, lines 17-19](Features/Birds/GetBird.cs#L17-L19)
-
-```csharp
-var regions = RegionStore.GetAll()
-    .Where(r => bird.RegionIds.Contains(r.Id))
-    .ToList();
-```
-
-A bird can live in several regions, and a region can have many birds. Each stored bird keeps only the ids of its regions. Ids alone are not useful to someone reading about a bird, so this slice looks up the matching regions and returns their names too.
-
-_Related Questions_
-
-- What would go wrong if each bird contained a list of its associated region names (rather than one shared list), and a region was then renamed?
-
-### 5. A rule can involve more than one kind of data
-
-[Features/Regions/DeleteRegion.cs, lines 15-19](Features/Regions/DeleteRegion.cs#L15-L19)
-
-```csharp
-// Check if region has birds
-if (BirdStore.GetAll().Any(b => b.RegionIds.Contains(id)))
-{
-    return Results.Conflict("Region has birds");
-}
-```
-
-A region cannot be deleted while it still has birds. The slice is about regions, but it has to look at the birds to enforce the rule.
-
-_Related Questions_
-
-- What would `GET /birds/1` return if this check were missing and one of that bird's regions was deleted?
+- Run the tests with `dotnet test`. Then remove the duplicate check from `CreateBird.cs` and run them again. What does the output tell you? Make sure to put the check back afterward.
 
 ### What to skim (optional)
 
-The remaining slices repeat these patterns, and `RegionStore` works like `BirdStore`.
+The other slices changed in the same way as `CreateBird`: the stores are now parameters, and the rest of the code is the same.
 
-`ListBirds` shows how to use an optional filter from the URL, as in `/birds?regionId=1`.
+`Program.cs` also adds the startup data now, and only when the app runs in the `Development` environment.
 
 ## Understanding the branch
 
-- Suppose the API needs an endpoint that counts the birds in a region. Which files would you add, and which would need changes?
-- Why does all of the data disappear when the app stops? What technique could be used to keep it?
-- Look at line 21 of `GetBird.cs`. What is the path, relative to the root, of the image file for the "Northern Cardinal" bird? Hint: check the `BirdStore` file.
+- Write a test that checks that a region with birds cannot be deleted.
