@@ -6,7 +6,7 @@ internal static class UpdateBird
 {
     internal record Request(string CommonName, string Species, List<int> RegionIds, string ImageUrl);
 
-    public static IResult Handle(int id, Request request)
+    public static IResult Handle(int id, Request request, BirdStore birdStore, RegionStore regionStore)
     {
         // Check for empty required fields
         if (string.IsNullOrEmpty(request.CommonName)
@@ -17,25 +17,25 @@ internal static class UpdateBird
             return Results.BadRequest("Bird common name, species, region ids, and image are required");
         }
 
-        if (BirdStore.GetById(id) is null)
+        if (birdStore.GetById(id) is null)
         {
             return Results.NotFound("Bird not found");
         }
 
         // Check for invalid region ids
-        if (request.RegionIds.Any(regionId => RegionStore.GetById(regionId) is null))
+        if (request.RegionIds.Any(regionId => regionStore.GetById(regionId) is null))
         {
             return Results.BadRequest("Invalid region ids");
         }
 
         // Check if bird unique constraints are met
-        if (BirdStore.IsDuplicate(request.CommonName, request.Species, exceptId: id))
+        if (birdStore.IsDuplicate(request.CommonName, request.Species, exceptId: id))
         {
             return Results.Conflict("Bird common name and species must be unique");
         }
 
         var bird = new Bird(id, request.CommonName, request.Species, request.RegionIds, request.ImageUrl);
-        BirdStore.Update(bird);
+        birdStore.Update(bird);
 
         return Results.Ok(BirdResponse.From(bird));
     }

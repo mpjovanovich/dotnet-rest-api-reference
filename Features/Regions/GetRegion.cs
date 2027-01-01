@@ -4,9 +4,9 @@ namespace DotnetRestApiReference.Features.Regions;
 
 internal static class GetRegion
 {
-    public static IResult Handle(int id)
+    public static IResult Handle(int id, RegionStore regionStore)
     {
-        var region = RegionStore.GetById(id);
+        var region = regionStore.GetById(id);
         if (region is null)
         {
             return Results.NotFound("Region not found");

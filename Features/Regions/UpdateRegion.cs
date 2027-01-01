@@ -6,25 +6,25 @@ internal static class UpdateRegion
 {
     internal record Request(string Name);
 
-    public static IResult Handle(int id, Request request)
+    public static IResult Handle(int id, Request request, RegionStore regionStore)
     {
         if (string.IsNullOrEmpty(request.Name))
         {
             return Results.BadRequest("Region name cannot be empty");
         }
 
-        if (RegionStore.GetById(id) is null)
+        if (regionStore.GetById(id) is null)
         {
             return Results.NotFound("Region not found");
         }
 
-        if (RegionStore.IsDuplicate(request.Name, exceptId: id))
+        if (regionStore.IsDuplicate(request.Name, exceptId: id))
         {
             return Results.Conflict("Region name must be unique");
         }
 
         var region = new Region(id, request.Name);
-        RegionStore.Update(region);
+        regionStore.Update(region);
 
         return Results.Ok(region);
     }

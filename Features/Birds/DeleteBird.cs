@@ -4,15 +4,15 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class DeleteBird
 {
-    public static IResult Handle(int id)
+    public static IResult Handle(int id, BirdStore birdStore)
     {
-        var bird = BirdStore.GetById(id);
+        var bird = birdStore.GetById(id);
         if (bird is null)
         {
             return Results.NotFound("Bird not found");
         }
 
-        BirdStore.Delete(id);
+        birdStore.Delete(id);
 
         // Whether or not to return the deleted bird is an API design decision.
         // We'll go ahead and return it to confirm that the delete was successful.

@@ -4,21 +4,21 @@ namespace DotnetRestApiReference.Features.Regions;
 
 internal static class DeleteRegion
 {
-    public static IResult Handle(int id)
+    public static IResult Handle(int id, RegionStore regionStore, BirdStore birdStore)
     {
-        var region = RegionStore.GetById(id);
+        var region = regionStore.GetById(id);
         if (region is null)
         {
             return Results.NotFound("Region not found");
         }
 
         // Check if region has birds
-        if (BirdStore.GetAll().Any(b => b.RegionIds.Contains(id)))
+        if (birdStore.GetAll().Any(b => b.RegionIds.Contains(id)))
         {
             return Results.Conflict("Region has birds");
         }
 
-        RegionStore.Delete(id);
+        regionStore.Delete(id);
 
         return Results.Ok(region);
     }
