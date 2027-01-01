@@ -52,7 +52,7 @@ Shared/
 
 To understand or change how a bird is created, start with `CreateBird.cs`.
 
-The last lesson, `layered`, organizes the same API by technical role instead, so that you can compare the two approaches.
+The last lesson, `layered`, organizes the same API by technical role instead, so that you can compare the two approaches. Although architecture is trending toward vertical slice, many traditional architectures such as **clean architecture** use this structure, and it is still very prevalent.
 
 ## Lessons
 
