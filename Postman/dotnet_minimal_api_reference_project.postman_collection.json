@@ -15,10 +15,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/birds",
+              "raw": "http://localhost:5001/birds",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds"
               ]
@@ -32,10 +34,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/birds/1",
+              "raw": "http://localhost:5001/birds/1",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds",
                 "1"
@@ -59,10 +63,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/birds",
+              "raw": "http://localhost:5001/birds",
+              "protocol": "http",
               "host": [
-                "{{base_url}}"
+                "localhost"
               ],
+              "port": "5001",
               "path": [
                 "birds"
               ]
@@ -71,12 +77,6 @@
           "response": []
         }
       ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "base_url",
-      "value": "http://localhost:5001"
     }
   ]
 }
