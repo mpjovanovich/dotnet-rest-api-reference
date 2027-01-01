@@ -1,6 +1,6 @@
 namespace DotnetRestApiReference.Shared;
 
-// This is just a prototype in-memory store; we will later use a real database.
+// This is just a simple in-memory store; we will later use a real database.
 // It is static, so the whole application shares one list of birds.
 internal static class BirdStore
 {
