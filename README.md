@@ -37,19 +37,19 @@ After this lesson, students should be able to:
 
 ### 1. A web app is configured, built, and run
 
-[Program.cs, line 4](Program.cs#L4)
+[Program.cs, line 4](src/DotnetRestApiReference/Program.cs#L4)
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 ```
 
-[Program.cs, line 9](Program.cs#L9)
+[Program.cs, line 9](src/DotnetRestApiReference/Program.cs#L9)
 
 ```csharp
 var app = builder.Build();
 ```
 
-[Program.cs, line 67](Program.cs#L67)
+[Program.cs, line 67](src/DotnetRestApiReference/Program.cs#L67)
 
 ```csharp
 app.Run();
@@ -70,7 +70,7 @@ _Related Questions_
 
 ### 2. A route connects a request to code
 
-[Program.cs, line 25](Program.cs#L25)
+[Program.cs, line 25](src/DotnetRestApiReference/Program.cs#L25)
 
 ```csharp
 app.MapGet("/birds", () => Results.Ok(birds));
@@ -86,7 +86,7 @@ _Related Questions_
 
 ### 3. The status code tells the client what happened
 
-[Program.cs, lines 30-39](Program.cs#L30-L39)
+[Program.cs, lines 30-39](src/DotnetRestApiReference/Program.cs#L30-L39)
 
 ```csharp
 app.MapGet("/birds/{id}", (int id) =>
@@ -118,19 +118,19 @@ var bird = birds.FirstOrDefault(b => b.Id == id);
 
 ### 4. A POST request sends data to the server
 
-[Program.cs, line 76](Program.cs#L76)
+[Program.cs, line 76](src/DotnetRestApiReference/Program.cs#L76)
 
 ```csharp
 internal record CreateBirdRequest(string CommonName, string Species);
 ```
 
-[Program.cs, line 44](Program.cs#L44)
+[Program.cs, line 44](src/DotnetRestApiReference/Program.cs#L44)
 
 ```csharp
 app.MapPost("/birds", (CreateBirdRequest request) =>
 ```
 
-[Program.cs, lines 58-61](Program.cs#L58-L61)
+[Program.cs, lines 58-61](src/DotnetRestApiReference/Program.cs#L58-L61)
 
 ```csharp
 var bird = new Bird(nextId++, request.CommonName, request.Species);
@@ -147,7 +147,7 @@ _Related Questions_
 
 ### 5. The server does not trust the client
 
-[Program.cs, lines 46-56](Program.cs#L46-L56)
+[Program.cs, lines 46-56](src/DotnetRestApiReference/Program.cs#L46-L56)
 
 ```csharp
 // Check for empty required fields
