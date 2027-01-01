@@ -7,20 +7,28 @@ namespace DotnetRestApiReference.Tests;
 
 public class BirdTests : IDisposable
 {
+    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"birds-test-{Guid.NewGuid()}.db");
     private readonly WebApplicationFactory<Program> _app;
     private readonly HttpClient _client;
 
     // xUnit runs this constructor before each test, so every test gets its own
-    // copy of the app with new, empty data stores.
+    // copy of the app with a new, empty database.
     public BirdTests()
     {
         // Any environment other than Development leaves out the startup data.
         _app = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
+            .WithWebHostBuilder(builder => builder
+                .UseEnvironment("Testing")
+                // Without pooling, the file is closed in time for Dispose to delete it.
+                .UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={_databasePath};Pooling=False"));
         _client = _app.CreateClient();
     }
 
-    public void Dispose() => _app.Dispose();
+    public void Dispose()
+    {
+        _app.Dispose();
+        File.Delete(_databasePath);
+    }
 
     // The parts of each response that the tests use
     private record RegionResponse(int Id);

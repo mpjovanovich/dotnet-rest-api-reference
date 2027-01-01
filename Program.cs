@@ -49,6 +49,24 @@ using (var connection = new SqliteConnection(connectionString))
 // ////////////////////////////////////////////////////////////
 if (app.Environment.IsDevelopment())
 {
+    using var connection = new SqliteConnection(connectionString);
+    connection.Open();
+
+    // The database keeps its data between runs, so only fill it when it is empty.
+    using var countCommand = connection.CreateCommand();
+    countCommand.CommandText = "SELECT COUNT(*) FROM regions";
+    if (Convert.ToInt32(countCommand.ExecuteScalar()) == 0)
+    {
+        using var insertCommand = connection.CreateCommand();
+        insertCommand.CommandText = """
+            INSERT INTO regions (name) VALUES
+                ('Eastern United States'),
+                ('Central United States'),
+                ('Western United States')
+            """;
+        insertCommand.ExecuteNonQuery();
+    }
+
     var regionStore = app.Services.GetRequiredService<RegionStore>();
     var birdStore = app.Services.GetRequiredService<BirdStore>();
 

@@ -1,12 +1,12 @@
-using DotnetRestApiReference.Shared;
+using Microsoft.Data.Sqlite;
 
 namespace DotnetRestApiReference.Features.Regions;
 
 internal static class GetRegion
 {
-    public static IResult Handle(int id, RegionStore regionStore)
+    public static IResult Handle(int id, SqliteConnection connection)
     {
-        var region = regionStore.GetById(id);
+        var region = RegionQueries.GetById(id, connection);
         if (region is null)
         {
             return Results.NotFound("Region not found");
