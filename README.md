@@ -146,4 +146,4 @@ The remaining slices repeat these patterns, and `RegionStore` works like `BirdSt
 
 - Suppose the API needs an endpoint that counts the birds in a region. Which files would you add, and which would need changes?
 - Why does all of the data disappear when the app stops? What technique could be used to keep it?
-- Look at line 22 of `GetBird.cs`. What is the path, relative to the root, of the image file for the "Northern Cardinal" bird? Hint: check the `BirdStore` file.
+- Look at line 22 of `GetBird.cs`. What URL path does the API return for the "Northern Cardinal" image, and where is that file in the project? Hint: check `BirdStore.cs` and the `wwwroot` folder.
