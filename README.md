@@ -87,11 +87,11 @@ public BirdTests()
 }
 ```
 
-This branch contains a test project, which is used to verify that the application is working as expected. These tests are run using the `dotnet test` commmand on the CLI.
+This branch contains a test project, which is used to verify that the application is working as expected. These tests are run using the `dotnet test` command on the CLI.
 
 This command executes any function with a `[Fact]` attribute above it:
 
-[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 66-67](tests/DotnetRestApiReference.Tests/BirdTests.cs#L13-L21)
+[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 67-68](tests/DotnetRestApiReference.Tests/BirdTests.cs#L67-L68)
 
 ```csharp
 [Fact]
@@ -106,7 +106,7 @@ _Related Questions_
 
 ### 5. A test sends requests, as a client would
 
-[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 66-79](tests/DotnetRestApiReference.Tests/BirdTests.cs#L66-L79)
+[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 67-80](tests/DotnetRestApiReference.Tests/BirdTests.cs#L67-L80)
 
 ```csharp
 [Fact]
