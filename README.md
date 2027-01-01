@@ -58,7 +58,7 @@ _Related Questions_
 
 - If a client creates a bird that lives in three regions, how many rows are added to each table - birds, regions, and bird_regions?
 - `CreateRegion.cs` checks for a duplicate name in the code, and the `regions` table also places a `UNIQUE` constraint on `name`. Why is it a good idea to have both checks in place?
-- As a developer how can you run your own ad-hoc SQL queries against the database? Make sure that you're able to do so using VS Code extensions or other database software.
+- As a developer how can you run your own ad-hoc SQL queries against the database? Make sure that you're able to do so using VS Code extensions or other database software. Run the app once first, which creates the database at `src/DotnetRestApiReference/birds.db`.
 
 ### 3. Each request gets its own connection
 
@@ -81,7 +81,7 @@ In this call to `AddScoped` we provide a lambda function with instructions on ho
 
 _Related Questions_
 
-- Remove the line `connection.Open();`, run the app, and send `GET /regions`. What does the error say? Put the line back afterward.
+- Remove `connection.Open();` on line 20 of `Program.cs`, run the app, and send `GET /regions`. What does the error say? Put the line back afterward.
 - The stores in `di-container` were singletons. What could go wrong if we used the `AddSingleton` lifetime, and every user's request shared one connection?
 
 ### 4. `using` closes a connection when the containing scope ends
@@ -192,7 +192,7 @@ The **reader** goes through the result set one row at a time. Each call to `Read
 
 _Related Questions_
 
-- Run the query in `GetById` in `BirdQueries.cs` for the Mourning Dove, by hand or on paper. How many rows does it return? How does the code turn them into one bird?
+- Run the query in `GetById` in `BirdQueries.cs` for the Mourning Dove, in your database tool or on paper. Use `2` in place of `@id`. How many rows does it return? How does the code turn them into one bird?
 
 ### What to skim (optional)
 
@@ -217,4 +217,4 @@ public static IResult Handle(int? regionId, SqliteConnection connection)
 }
 ```
 
-- The `.Select(BirdResponse.From).ToList()` part of this method changes the shape of the output. Explain why we don't just return the List that is returned by `GetAll(regionId, connection)`.
+- Compare `Bird.cs` with `BirdResponse.cs`. Which value does `.Select(BirdResponse.From)` change, and why does the client need the changed version?
