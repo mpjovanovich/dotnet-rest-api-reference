@@ -31,17 +31,17 @@ if (app.Environment.IsDevelopment())
 // MAP EACH ROUTE TO ITS SLICE
 // ////////////////////////////////////////////////////////////
 // In the below code we "manually" pass the data stores to each handler.
-app.MapGet("/birds", (int? regionId) => ListBirds.Handle(regionId, birdStore));
-app.MapGet("/birds/{id}", (int id) => GetBird.Handle(id, birdStore, regionStore));
+app.MapGet("/birds", (long? regionId) => ListBirds.Handle(regionId, birdStore));
+app.MapGet("/birds/{id}", (long id) => GetBird.Handle(id, birdStore, regionStore));
 app.MapPost("/birds", (CreateBird.Request request) => CreateBird.Handle(request, birdStore, regionStore));
-app.MapPut("/birds/{id}", (int id, UpdateBird.Request request) => UpdateBird.Handle(id, request, birdStore, regionStore));
-app.MapDelete("/birds/{id}", (int id) => DeleteBird.Handle(id, birdStore));
+app.MapPut("/birds/{id}", (long id, UpdateBird.Request request) => UpdateBird.Handle(id, request, birdStore, regionStore));
+app.MapDelete("/birds/{id}", (long id) => DeleteBird.Handle(id, birdStore));
 
 app.MapGet("/regions", () => ListRegions.Handle(regionStore));
-app.MapGet("/regions/{id}", (int id) => GetRegion.Handle(id, regionStore));
+app.MapGet("/regions/{id}", (long id) => GetRegion.Handle(id, regionStore));
 app.MapPost("/regions", (CreateRegion.Request request) => CreateRegion.Handle(request, regionStore));
-app.MapPut("/regions/{id}", (int id, UpdateRegion.Request request) => UpdateRegion.Handle(id, request, regionStore));
-app.MapDelete("/regions/{id}", (int id) => DeleteRegion.Handle(id, regionStore, birdStore));
+app.MapPut("/regions/{id}", (long id, UpdateRegion.Request request) => UpdateRegion.Handle(id, request, regionStore));
+app.MapDelete("/regions/{id}", (long id) => DeleteRegion.Handle(id, regionStore, birdStore));
 
 // ////////////////////////////////////////////////////////////
 // START THE APPLICATION

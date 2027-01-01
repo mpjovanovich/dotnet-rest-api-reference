@@ -4,7 +4,7 @@ namespace DotnetRestApiReference.Features.Birds;
 
 internal static class DeleteBird
 {
-    public static IResult Handle(int id, BirdStore birdStore)
+    public static IResult Handle(long id, BirdStore birdStore)
     {
         var bird = birdStore.GetById(id);
         if (bird is null)

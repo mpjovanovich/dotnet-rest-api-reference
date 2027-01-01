@@ -23,7 +23,7 @@ After this lesson, students should be able to:
 ```csharp
 internal class BirdStore
 {
-    private int _nextId = 1;
+    private long _nextId = 1;
     private readonly List<Bird> _birds = new();
 ```
 
