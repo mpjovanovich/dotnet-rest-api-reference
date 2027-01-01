@@ -10,21 +10,24 @@ var builder = WebApplication.CreateBuilder(args);
 // Gives us basic error handling; all that's needed for this project scope.
 builder.Services.AddProblemDetails();
 
+// Registers the stores with the container. Singleton means that it creates one
+// of each and shares it, which our in-memory stores need to keep their data.
+builder.Services.AddSingleton<RegionStore>();
+builder.Services.AddSingleton<BirdStore>();
+
 var app = builder.Build();
 
 // Serves the files in wwwroot, such as /images/northern-cardinal.jpg
 app.UseStaticFiles();
 
 // ////////////////////////////////////////////////////////////
-// CREATE THE DATA STORES
+// ADD STARTUP DATA
 // ////////////////////////////////////////////////////////////
-// These data stores are injected (passed in as parameters) to the endpoint handlers
-var regionStore = new RegionStore();
-var birdStore = new BirdStore();
-
-// Fake some startup data
 if (app.Environment.IsDevelopment())
 {
+    var regionStore = app.Services.GetRequiredService<RegionStore>();
+    var birdStore = app.Services.GetRequiredService<BirdStore>();
+
     var east = regionStore.Add("Eastern United States");
     var central = regionStore.Add("Central United States");
     var west = regionStore.Add("Western United States");
@@ -36,18 +39,18 @@ if (app.Environment.IsDevelopment())
 // ////////////////////////////////////////////////////////////
 // MAP EACH ROUTE TO ITS SLICE
 // ////////////////////////////////////////////////////////////
-// Each lambda passes its slice the stores that it needs.
-app.MapGet("/birds", (int? regionId) => ListBirds.Handle(regionId, birdStore));
-app.MapGet("/birds/{id}", (int id) => GetBird.Handle(id, birdStore, regionStore));
-app.MapPost("/birds", (CreateBird.Request request) => CreateBird.Handle(request, birdStore, regionStore));
-app.MapPut("/birds/{id}", (int id, UpdateBird.Request request) => UpdateBird.Handle(id, request, birdStore, regionStore));
-app.MapDelete("/birds/{id}", (int id) => DeleteBird.Handle(id, birdStore));
+// The container supplies the stores that each Handle method asks for.
+app.MapGet("/birds", ListBirds.Handle);
+app.MapGet("/birds/{id}", GetBird.Handle);
+app.MapPost("/birds", CreateBird.Handle);
+app.MapPut("/birds/{id}", UpdateBird.Handle);
+app.MapDelete("/birds/{id}", DeleteBird.Handle);
 
-app.MapGet("/regions", () => ListRegions.Handle(regionStore));
-app.MapGet("/regions/{id}", (int id) => GetRegion.Handle(id, regionStore));
-app.MapPost("/regions", (CreateRegion.Request request) => CreateRegion.Handle(request, regionStore));
-app.MapPut("/regions/{id}", (int id, UpdateRegion.Request request) => UpdateRegion.Handle(id, request, regionStore));
-app.MapDelete("/regions/{id}", (int id) => DeleteRegion.Handle(id, regionStore, birdStore));
+app.MapGet("/regions", ListRegions.Handle);
+app.MapGet("/regions/{id}", GetRegion.Handle);
+app.MapPost("/regions", CreateRegion.Handle);
+app.MapPut("/regions/{id}", UpdateRegion.Handle);
+app.MapDelete("/regions/{id}", DeleteRegion.Handle);
 
 // ////////////////////////////////////////////////////////////
 // START THE APPLICATION

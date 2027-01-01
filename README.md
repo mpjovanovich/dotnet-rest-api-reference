@@ -1,152 +1,120 @@
-# Learning Goals: `pure-di`
+# Learning Goals: `di-container`
 
-In `no-di`, every slice used the same static stores by name. In this lesson the stores become ordinary objects, which are created in one place and passed to the slices that need them. This is called **dependency injection (DI)**. It is called "pure" here because it is done by hand, without a tool to help (which we will use in the next branch).
+In `pure-di`, `Program.cs` created the stores and passed them to every slice by hand. In this lesson, a container does that work instead.
 
-The API itself does not change: the same requests get the same responses. What changes is how the parts of the code are connected, and that makes it possible to add the first automated tests.
+The **dependency injection container** is an object that .NET provides. We tell it which classes our app uses. When some code needs one of them, the container supplies an object of that class.
+
+The idea of dependency injection is the same as before, and so is the API. Only `Program.cs` has changed in this branch.
 
 ## Learning goals
 
 After this lesson, students should be able to:
 
-- Explain what a dependency is, and what it means to inject one.
-- Explain what the _composition root_ of an application is.
-- Find where the app creates its stores, and follow one from there into a slice.
-- Explain why injected stores are easier to test than static ones.
-- Run the tests, and write a similar one.
+- Explain what a DI container does, and what it replaces from `pure-di`.
+- Register a class with the container, and use it in a slice.
+- Explain what the singleton lifetime means, and why the stores need it.
+- Understand when to use alternative lifetimes such as Scoped and Transient.
+
+## Resources
+
+- [Service lifetimes](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes)
 
 ## Where to focus
 
-### 1. A store is now an ordinary object
+### 1. The stores are registered with the container
 
-[Shared/BirdStore.cs, lines 4-7](Shared/BirdStore.cs#L4-L7)
-
-```csharp
-internal class BirdStore
-{
-    private int _nextId = 1;
-    private readonly List<Bird> _birds = new();
-```
-
-[Program.cs, lines 22-23](Program.cs#L22-L23)
+[Program.cs, lines 15-16](Program.cs#L15-L16)
 
 ```csharp
-var regionStore = new RegionStore();
-var birdStore = new BirdStore();
+builder.Services.AddSingleton<RegionStore>();
+builder.Services.AddSingleton<BirdStore>();
 ```
 
-`BirdStore` is no longer static. Each `BirdStore` object has its own list of birds, and nothing exists until `new` creates one. `Program.cs` creates one store of each kind when the app starts.
+These lines **register** the stores with the container. Registering doesn't create a store. It tells the container, "when some code asks for a `BirdStore`, supply one."
+
+The container creates the store the first time it is needed, so we no longer write `new BirdStore()` ourselves. Unlike the static stores in `no-di`, it is still an ordinary object that gets passed to the code that uses it.
+
+`Program.cs` is still the _composition root_. It now describes the dependencies that should be supplied when asked for later in the program instead of creating them directly.
 
 _Related Questions_
 
-- Why do we keep the data store objects, BirdStore and RegionStore, in Program.cs? What would happen if each handler kept its own instance of a data store?
+- After these two lines run, does a `BirdStore` object exist yet? Find the line in `Program.cs` that first causes one to be created.
 
-### 2. A slice asks for what it needs
+### 2. The container supplies the dependencies
 
-[Features/Birds/CreateBird.cs, line 9](Features/Birds/CreateBird.cs#L9)
+[Program.cs, line 45](Program.cs#L45)
+
+```csharp
+app.MapPost("/birds", CreateBird.Handle);
+```
+
+[CreateBird.cs, line 9](./Features/Birds/CreateBird.cs#L9)
 
 ```csharp
 public static IResult Handle(Request request, BirdStore birdStore, RegionStore regionStore)
 ```
 
-A **dependency** is something that a piece of code needs in order to do its work. This slice needs both stores, so both are parameters. In `no-di`, this line mentioned only `request`, and the stores were hidden in the body of the method.
+We no longer need to manually create the data store objects in advance, as with `new BirdStore()`, and pass them into the endpoint handlers.
 
-The slice does not create the stores or know where they come from. It only uses what it is given.
-
-_Related Questions_
-
-- Compare the first line of `Handle` in some of the endpoint handlers such as `ListBirds.cs` and `DeleteRegion.cs`. Identify the dependencies in each.
-
-### 3. `Program.cs` passes the stores into the handlers
-
-[Program.cs, line 42](Program.cs#L42)
-
-```csharp
-app.MapPost("/birds", (CreateBird.Request request) => CreateBird.Handle(request, birdStore, regionStore));
-```
-
-Here the dependencies are passed to the method that uses them. `Program.cs` is the _composition root_ - the piece that gathers all of the dependencies for the whole application and injects them into the components that need them.
+When a request arrives, .NET finds a value for each parameter of `CreateBird.Handle`. `BirdStore` and `RegionStore` are registered, so it asks the container for them. `Request` is not registered, so it is read from the body of the HTTP request.
 
 _Related Questions_
 
-- Put a breakpoint in `CreateBird.Handle` and send a `POST /birds` request. Which of the three arguments came from the client, and which came from `Program.cs`?
-- What would go wrong if this lambda passed `new BirdStore()` instead of `birdStore`?
+- What would happen in the CreateBird handler if we didn't include the `builder.Services.AddSingleton<BirdStore>();` line in Program.cs?
 
-### 4. Each test gets its own stores
+### 3. A lifetime says how long an object is kept
 
-[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 13-21](tests/DotnetRestApiReference.Tests/BirdTests.cs#L13-L21)
-
-```csharp
-// xUnit runs this constructor before each test, so every test gets its own
-// copy of the app with new, empty data stores.
-public BirdTests()
-{
-    // Any environment other than Development leaves out the startup data.
-    _app = new WebApplicationFactory<Program>()
-        .WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
-    _client = _app.CreateClient();
-}
-```
-
-This branch contains a test project, which is used to verify that the application is working as expected. These tests are run using the `dotnet test` commmand on the CLI.
-
-This command executes any function with a `[Fact]` attribute above it:
-
-[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 66-67](tests/DotnetRestApiReference.Tests/BirdTests.cs#L13-L21)
+[Program.cs, lines 13-16](Program.cs#L13-L16)
 
 ```csharp
-[Fact]
-public async Task creating_a_duplicate_bird_is_rejected()
+// Registers the stores with the container. Singleton means that it creates one
+// of each and shares it, which our in-memory stores need to keep their data.
+builder.Services.AddSingleton<RegionStore>();
+builder.Services.AddSingleton<BirdStore>();
 ```
 
-Each test in the test project launches its own independent instance of the web application, which creates new, empty stores. This way each test acts like using the `dotnet run` command, starting the application from scratch.
+When code asks for an object, should the container supply a new one or reuse one? The **lifetime** decides. .NET has three:
+
+- **Singleton:** One instance for as long as the app (web server) runs.
+- **Scoped:** One instance per HTTP request.
+- **Transient:** A new instance every time the container resolves the type.
+
+The birds are kept inside instance of the data store class that is shared across the whole application (for many web requests). This is why we use the Singleton scope.
 
 _Related Questions_
 
-- What is the advantage of having automated tests in place rather than having developers manually test changes as they are added?
+- Change `AddSingleton` to `AddScoped` or `AddTransient` for both stores, and run the app.
+  - Add a new bird. What does `GET /birds` return afterwards?
+  - Why is this the case?
+- Which lifetime would you choose for each of these, and why?
+  - A class that collects log messages from several other classes during a single request, then writes them out together at the end.
+  - A small class that formats a bird's name and stores no persistent data.
 
-### 5. A test sends requests, as a client would
+### 4. Startup code can ask the container directly
 
-[tests/DotnetRestApiReference.Tests/BirdTests.cs, lines 66-79](tests/DotnetRestApiReference.Tests/BirdTests.cs#L66-L79)
+[Program.cs, lines 28-29](Program.cs#L28-L29)
 
 ```csharp
-[Fact]
-public async Task creating_a_duplicate_bird_is_rejected()
-{
-    // Arrange
-    var regionId = await CreateRegion();
-    var first = await PostCardinal(regionId);
-
-    // Act
-    var second = await PostCardinal(regionId);
-
-    // Assert
-    Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-    Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
-}
+var regionStore = app.Services.GetRequiredService<RegionStore>();
+var birdStore = app.Services.GetRequiredService<BirdStore>();
 ```
 
-A test has three parts. **Arrange** sets up the situation, **act** does the thing being tested, and **assert** checks the result. This one does in code what you could do by hand in Postman.
+The rule for dependency injection using a DI container is:
 
-Sending a request takes time, and `await` waits for the response. A later lesson explains `async` and `await`, so for now it is enough to follow the pattern.
+> Methods declare what they need, and the container provides them.
+
+The startup data (_seed data_) is initialized in `Program.cs` so that developers have some values to work with. This code asks the container for the stores directly because it is not inside a method that .NET calls, so the container can't automatically provide them. This is a special case, and not the norm.
 
 _Related Questions_
 
-```csharp
-// Check if bird unique constraints are met
-if (birdStore.IsDuplicate(request.CommonName, request.Species))
-{
-    return Results.Conflict("Bird common name and species must be unique");
-}
-```
-
-- Run the tests with `dotnet test`. Then remove the duplicate check from `CreateBird.cs` and run them again. What does the output tell you? Make sure to put the check back afterward.
+- Remove the line that registers `BirdStore`, and run the app. What does the error message say? Put the line back afterward.
 
 ### What to skim (optional)
 
-The other slices changed in the same way as `CreateBird`: the stores are now parameters, and the rest of the code is the same.
+The slices, the stores, and the tests are the same as in `pure-di`. The slices already listed what they needed, so they do not care whether `Program.cs` or the container supplies it.
 
-`Program.cs` also adds the startup data now, and only when the app runs in the `Development` environment.
+Take note that these did not have to change - that's the point of this branch! The DI container provides values to the handler methods.
 
 ## Understanding the branch
 
-- Write a test that checks that a region with birds cannot be deleted.
+- What did we gain by using a container? How might this be helpful when the application grows large enough to contain many dependencies, or when dependency lifetimes vary?
