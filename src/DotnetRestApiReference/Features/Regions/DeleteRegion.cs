@@ -4,7 +4,7 @@ namespace DotnetRestApiReference.Features.Regions;
 
 internal static class DeleteRegion
 {
-    public static IResult Handle(int id, SqliteConnection connection)
+    public static IResult Handle(long id, SqliteConnection connection)
     {
         var region = RegionQueries.GetById(id, connection);
         if (region is null)
@@ -23,7 +23,7 @@ internal static class DeleteRegion
         return Results.Ok(region);
     }
 
-    private static bool HasBirds(int id, SqliteConnection connection)
+    private static bool HasBirds(long id, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM bird_regions WHERE region_id = @id";
@@ -32,7 +32,7 @@ internal static class DeleteRegion
         return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
-    private static void Delete(int id, SqliteConnection connection)
+    private static void Delete(long id, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "DELETE FROM regions WHERE id = @id";

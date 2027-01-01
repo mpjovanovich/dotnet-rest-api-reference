@@ -8,13 +8,13 @@ namespace DotnetRestApiReference.Features.Regions;
 // needs stays in that slice.
 internal static class RegionQueries
 {
-    public static Region? GetById(int id, SqliteConnection connection)
+    public static Region? GetById(long id, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT id, name FROM regions WHERE id = @id";
         command.Parameters.AddWithValue("@id", id);
 
         using var reader = command.ExecuteReader();
-        return reader.Read() ? new Region(reader.GetInt32("id"), reader.GetString("name")) : null;
+        return reader.Read() ? new Region(reader.GetInt64("id"), reader.GetString("name")) : null;
     }
 }

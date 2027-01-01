@@ -38,7 +38,7 @@ internal static class CreateRegion
         using var command = connection.CreateCommand();
         command.CommandText = "INSERT INTO regions (name) VALUES (@name) RETURNING id";
         command.Parameters.AddWithValue("@name", name);
-        var id = Convert.ToInt32(command.ExecuteScalar());
+        var id = Convert.ToInt64(command.ExecuteScalar());
 
         return new Region(id, name);
     }

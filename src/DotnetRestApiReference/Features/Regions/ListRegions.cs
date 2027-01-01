@@ -17,7 +17,7 @@ internal static class ListRegions
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            regions.Add(new Region(reader.GetInt32("id"), reader.GetString("name")));
+            regions.Add(new Region(reader.GetInt64("id"), reader.GetString("name")));
         }
 
         return regions;

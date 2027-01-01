@@ -31,12 +31,12 @@ public class BirdTests : IDisposable
     }
 
     // The parts of each response that the tests use
-    private record RegionResponse(int Id);
+    private record RegionResponse(long Id);
     private record BirdResponse(string ImageUrl);
 
     // HttpClient only has async methods, so the tests use async and await.
     // A later lesson explains them.
-    private async Task<int> CreateRegion()
+    private async Task<long> CreateRegion()
     {
         var response = await _client.PostAsJsonAsync("/regions", new { name = "Eastern United States" });
         response.EnsureSuccessStatusCode();
@@ -46,7 +46,7 @@ public class BirdTests : IDisposable
     }
 
     // This posts the same JSON that a calling client would use in the live application
-    private Task<HttpResponseMessage> PostCardinal(int regionId) =>
+    private Task<HttpResponseMessage> PostCardinal(long regionId) =>
         _client.PostAsJsonAsync("/birds", new
         {
             commonName = "Northern Cardinal",

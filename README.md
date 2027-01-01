@@ -119,7 +119,7 @@ _Related Questions_
 using var command = connection.CreateCommand();
 command.CommandText = "INSERT INTO regions (name) VALUES (@name) RETURNING id";
 command.Parameters.AddWithValue("@name", name);
-var id = Convert.ToInt32(command.ExecuteScalar());
+var id = Convert.ToInt64(command.ExecuteScalar());
 ```
 
 `@name` is a **parameter**. It marks where a value belongs, and the value is sent separately from the SQL. The database treats it only as data, and never runs it as SQL.
@@ -146,7 +146,7 @@ using var transaction = connection.BeginTransaction();
 [Features/Birds/CreateBird.cs, lines 64-68](src/DotnetRestApiReference/Features/Birds/CreateBird.cs#L64-L68)
 
 ```csharp
-var id = Convert.ToInt32(command.ExecuteScalar());
+var id = Convert.ToInt64(command.ExecuteScalar());
 
 BirdQueries.AddRegions(id, regionIds, connection);
 
@@ -174,7 +174,7 @@ var regions = new List<Region>();
 using var reader = command.ExecuteReader();
 while (reader.Read())
 {
-    regions.Add(new Region(reader.GetInt32("id"), reader.GetString("name")));
+    regions.Add(new Region(reader.GetInt64("id"), reader.GetString("name")));
 }
 
 return regions;
@@ -207,7 +207,7 @@ To start over with the original data, stop the app, delete `birds.db` from the `
 [Features/Birds/ListBirds.cs, lines 10-17](src/DotnetRestApiReference/Features/Birds/ListBirds.cs#L10-L17)
 
 ```csharp
-public static IResult Handle(int? regionId, SqliteConnection connection)
+public static IResult Handle(long? regionId, SqliteConnection connection)
 {
     var birds = GetAll(regionId, connection)
         .Select(BirdResponse.From)

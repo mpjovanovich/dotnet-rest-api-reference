@@ -1,3 +1,3 @@
 namespace DotnetRestApiReference.Shared;
 
-internal record Bird(int Id, string CommonName, string Species, List<int> RegionIds, string ImageUrl);
+internal record Bird(long Id, string CommonName, string Species, List<long> RegionIds, string ImageUrl);

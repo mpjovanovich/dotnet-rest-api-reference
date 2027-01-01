@@ -7,7 +7,7 @@ internal static class UpdateRegion
 {
     internal record Request(string Name);
 
-    public static IResult Handle(int id, Request request, SqliteConnection connection)
+    public static IResult Handle(long id, Request request, SqliteConnection connection)
     {
         if (string.IsNullOrEmpty(request.Name))
         {
@@ -31,7 +31,7 @@ internal static class UpdateRegion
     }
 
     // exceptId keeps a region from counting as a duplicate of itself.
-    private static bool IsDuplicate(string name, int exceptId, SqliteConnection connection)
+    private static bool IsDuplicate(string name, long exceptId, SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM regions WHERE name = @name AND id <> @exceptId";
