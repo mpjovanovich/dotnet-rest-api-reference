@@ -57,6 +57,7 @@ app.MapPost("/birds", (CreateBirdRequest request) =>
 
     var bird = new Bird(nextId++, request.CommonName, request.Species);
     birds.Add(bird);
+
     return Results.Created($"/birds/{bird.Id}", bird);
 });
 

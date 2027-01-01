@@ -17,20 +17,24 @@ After this lesson, students should be able to:
 
 ## Key concepts
 
-**HTTP**
-
-- A client sends a request, and the server returns a response. Either can carry a JSON body.
-- The method says what kind of action is requested: GET reads, and POST creates.
-- The status code reports the result: `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, or `409 Conflict`.
-
-**API design**
-
-- Paths name things, such as `/birds` and `/birds/{id}`.
-- The server never trusts input from the client, so it checks for missing and duplicate values.
-
 **.NET and C#**
 
 - A web app is configured, built, given its routes, and then run.
+- Routes are configured via the .NET `Map` methods, which accept a route pattern and a lambda handler function.
+- Routes return a .NET `Results` type, which corresponds to an HTTP status code.
 - The live application is accessed via a URL and a port.
 - Lambdas, records, and generic lists such as `List<Bird>` are used throughout the file.
 - Data held in memory is lost when the app stops.
+
+**HTTP**
+
+- Each HTTP request points to an endpoint in the application.
+- The HTTP request method says what kind of action is requested: GET reads, and POST creates.
+- The HTTP request may or may not contain JSON data in the body section, depending on the action.
+- The HTTP response status code reports the result: `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, or `409 Conflict`.
+- The HTTP response may or may not return JSON data in the body section.
+
+**API design**
+
+- Paths follow a conventions with endpoints naming the thing to be fetched or operated on, such as `/birds` and `/birds/{id}`.
+- The server never trusts input from the client, so it checks for missing and duplicate values.
