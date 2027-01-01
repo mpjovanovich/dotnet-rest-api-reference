@@ -107,7 +107,7 @@ The startup data (_seed data_) is initialized in `Program.cs` so that developers
 
 _Related Questions_
 
-- Remove the line that registers `BirdStore`, and run the app. What does the error message say? Put the line back afterward.
+- Remove the line that registers `BirdStore`, and run the app. What does the error message say? Which line of `Program.cs` caused it, and why that line? Put the line back afterward.
 
 ### What to skim (optional)
 
@@ -117,4 +117,4 @@ Take note that these did not have to change - that's the point of this branch! T
 
 ## Understanding the branch
 
-- What did we gain by using a container? How might this be helpful when the application grows large enough to contain many dependencies, or when dependency lifetimes vary?
+- Suppose all five bird handlers needed a third dependency. What would you change in `Program.cs` in `pure-di`, and what would you change here?
