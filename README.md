@@ -30,7 +30,7 @@ The API also serves the bird images, such as `/images/northern-cardinal.jpg`.
 
 ## How the code is organized
 
-The first lesson keeps everything in one file. Starting with `no-di`, the lessons use **vertical slice architecture**: code is grouped by what the API does. Each operation, such as creating a bird, is a "slice" with its own file. That file holds the request, the response, the validation, and the code that handles the operation.
+The first lesson keeps everything in one file. Starting with `no-di`, the lessons use **vertical slice architecture**: code is grouped by what the API does. A vertical slice is all the code for one operation, such as creating a bird, from the incoming request down to the data. Each slice has a main file, which holds the request, the checks, and the code that handles the operation. Code that several slices need is in `Shared`.
 
 ```
 Features/
