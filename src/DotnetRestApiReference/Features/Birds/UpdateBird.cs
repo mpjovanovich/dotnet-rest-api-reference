@@ -1,3 +1,4 @@
+using Dapper;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -45,16 +46,12 @@ internal static class UpdateBird
     // exceptId keeps a bird from counting as a duplicate of itself.
     private static bool IsDuplicate(string commonName, string species, long exceptId, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = """
+        var sql = """
             SELECT COUNT(*) FROM birds
             WHERE (common_name = @commonName OR species = @species) AND id <> @exceptId
             """;
-        command.Parameters.AddWithValue("@commonName", commonName);
-        command.Parameters.AddWithValue("@species", species);
-        command.Parameters.AddWithValue("@exceptId", exceptId);
 
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+        return connection.ExecuteScalar<int>(sql, new { commonName, species, exceptId }) > 0;
     }
 
     private static void Update(Bird bird, SqliteConnection connection)
@@ -62,24 +59,15 @@ internal static class UpdateBird
         // The transaction saves the bird and its regions together, or not at all.
         using var transaction = connection.BeginTransaction();
 
-        using var updateCommand = connection.CreateCommand();
-        updateCommand.CommandText = """
+        var sql = """
             UPDATE birds
-            SET common_name = @commonName, species = @species, image_url = @imageUrl
-            WHERE id = @id
+            SET common_name = @CommonName, species = @Species, image_url = @ImageUrl
+            WHERE id = @Id
             """;
-        updateCommand.Parameters.AddWithValue("@commonName", bird.CommonName);
-        updateCommand.Parameters.AddWithValue("@species", bird.Species);
-        updateCommand.Parameters.AddWithValue("@imageUrl", bird.ImageUrl);
-        updateCommand.Parameters.AddWithValue("@id", bird.Id);
-        updateCommand.ExecuteNonQuery();
+        connection.Execute(sql, new { bird.CommonName, bird.Species, bird.ImageUrl, bird.Id });
 
         // Replace the bird's old regions with the new ones.
-        using var deleteCommand = connection.CreateCommand();
-        deleteCommand.CommandText = "DELETE FROM bird_regions WHERE bird_id = @id";
-        deleteCommand.Parameters.AddWithValue("@id", bird.Id);
-        deleteCommand.ExecuteNonQuery();
-
+        connection.Execute("DELETE FROM bird_regions WHERE bird_id = @Id", new { bird.Id });
         BirdQueries.AddRegions(bird.Id, bird.RegionIds, connection);
 
         transaction.Commit();

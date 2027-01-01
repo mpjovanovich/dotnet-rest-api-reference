@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace DotnetRestApiReference.Features.Birds;
@@ -24,13 +25,11 @@ internal static class DeleteBird
         using var transaction = connection.BeginTransaction();
 
         // The region links must go first, because they refer to the bird.
-        using var command = connection.CreateCommand();
-        command.CommandText = """
+        var sql = """
             DELETE FROM bird_regions WHERE bird_id = @id;
             DELETE FROM birds WHERE id = @id;
             """;
-        command.Parameters.AddWithValue("@id", id);
-        command.ExecuteNonQuery();
+        connection.Execute(sql, new { id });
 
         transaction.Commit();
     }

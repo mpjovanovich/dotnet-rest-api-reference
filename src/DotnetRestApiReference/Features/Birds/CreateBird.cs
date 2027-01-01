@@ -1,3 +1,4 @@
+using Dapper;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -38,12 +39,9 @@ internal static class CreateBird
 
     private static bool IsDuplicate(string commonName, string species, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM birds WHERE common_name = @commonName OR species = @species";
-        command.Parameters.AddWithValue("@commonName", commonName);
-        command.Parameters.AddWithValue("@species", species);
+        var sql = "SELECT COUNT(*) FROM birds WHERE common_name = @commonName OR species = @species";
 
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+        return connection.ExecuteScalar<int>(sql, new { commonName, species }) > 0;
     }
 
     private static Bird Add(
@@ -52,16 +50,12 @@ internal static class CreateBird
         // The transaction saves the bird and its regions together, or not at all.
         using var transaction = connection.BeginTransaction();
 
-        using var command = connection.CreateCommand();
-        command.CommandText = """
+        var sql = """
             INSERT INTO birds (common_name, species, image_url)
             VALUES (@commonName, @species, @imageUrl)
             RETURNING id
             """;
-        command.Parameters.AddWithValue("@commonName", commonName);
-        command.Parameters.AddWithValue("@species", species);
-        command.Parameters.AddWithValue("@imageUrl", imageUrl);
-        var id = Convert.ToInt64(command.ExecuteScalar());
+        var id = connection.ExecuteScalar<long>(sql, new { commonName, species, imageUrl });
 
         BirdQueries.AddRegions(id, regionIds, connection);
 

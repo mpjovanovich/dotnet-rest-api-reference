@@ -1,4 +1,4 @@
-using System.Data;
+using Dapper;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -24,23 +24,14 @@ internal static class GetBird
 
     private static List<Region> GetRegions(long birdId, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = """
+        var sql = """
             SELECT r.id, r.name
             FROM regions r
             JOIN bird_regions br ON br.region_id = r.id
             WHERE br.bird_id = @birdId
             ORDER BY r.id
             """;
-        command.Parameters.AddWithValue("@birdId", birdId);
 
-        var regions = new List<Region>();
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            regions.Add(new Region(reader.GetInt64("id"), reader.GetString("name")));
-        }
-
-        return regions;
+        return connection.Query<Region>(sql, new { birdId }).ToList();
     }
 }

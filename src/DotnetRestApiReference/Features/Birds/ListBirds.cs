@@ -1,4 +1,4 @@
-using System.Data;
+using Dapper;
 using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
@@ -18,45 +18,16 @@ internal static class ListBirds
 
     private static List<Bird> GetAll(long? regionId, SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-        SELECT b.id, b.common_name, b.species, b.image_url, br.region_id
-        FROM birds b
-        LEFT JOIN bird_regions br ON br.bird_id = b.id
-        WHERE @regionId IS NULL
-            OR b.id IN (SELECT bird_id FROM bird_regions WHERE region_id = @regionId)
-        ORDER BY b.id, br.region_id
-        """;
-        command.Parameters.AddWithValue("@regionId", (object?)regionId ?? DBNull.Value);
+        var sql = """
+            SELECT b.id, b.common_name AS CommonName, b.species, b.image_url AS ImageUrl, br.region_id AS RegionId
+            FROM birds b
+            LEFT JOIN bird_regions br ON br.bird_id = b.id
+            WHERE @regionId IS NULL
+                OR b.id IN (SELECT bird_id FROM bird_regions WHERE region_id = @regionId)
+            ORDER BY b.id, br.region_id
+            """;
+        var rows = connection.Query<BirdRow>(sql, new { regionId });
 
-        // The join returns one row per bird/region pair, so a bird with several
-        // regions spans several rows. ORDER BY b.id keeps those rows together,
-        // so a change in id means a new bird has started.
-        var birds = new List<Bird>();
-        Bird? current = null;
-
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            var id = reader.GetInt64("id");
-            if (current is null || current.Id != id)
-            {
-                current = new Bird(
-                    id,
-                    reader.GetString("common_name"),
-                    reader.GetString("species"),
-                    [],
-                    reader.GetString("image_url"));
-                birds.Add(current);
-            }
-
-            // A bird with no regions still gets one row, with a null region_id.
-            if (!reader.IsDBNull("region_id"))
-            {
-                current.RegionIds.Add(reader.GetInt64("region_id"));
-            }
-        }
-
-        return birds;
+        return BirdRow.ToBirds(rows);
     }
 }
