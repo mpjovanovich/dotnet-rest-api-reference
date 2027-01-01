@@ -7,6 +7,126 @@
   },
   "item": [
     {
+      "name": "Regions",
+      "item": [
+        {
+          "name": "regions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/regions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "regions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "regions/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/regions/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "regions",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "regions",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test Region\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/regions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "regions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "regions/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test Region Update\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/regions/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "regions",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "regions/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/regions/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "regions",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Birds",
       "item": [
         {
@@ -21,6 +141,29 @@
               ],
               "path": [
                 "birds"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "birds?regionId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/birds?regionId=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "birds"
+              ],
+              "query": [
+                {
+                  "key": "regionId",
+                  "value": "1"
+                }
               ]
             }
           },
@@ -51,7 +194,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"commonName\": \"The Common Bird\",\r\n    \"species\": \"Blabidus Blabird\"\r\n}",
+              "raw": "{\r\n    \"commonName\": \"The Common Bird\",\r\n    \"species\": \"Blabidus Blabird\",\r\n    \"regionIds\": [1],\r\n    \"imageUrl\": \"northern-cardinal.jpg\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -65,6 +208,60 @@
               ],
               "path": [
                 "birds"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "birds/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"commonName\": \"The Common Bird's Third Cousin\",\r\n    \"species\": \"Blabidus Blabirdyboy\",\r\n    \"regionIds\": [1,2,3],\r\n    \"imageUrl\": \"northern-cardinal.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/birds/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "birds",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "birds/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/birds/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "birds",
+                "2"
               ]
             }
           },
