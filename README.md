@@ -116,7 +116,7 @@ A bird can live in several regions, and a region can have many birds. Each store
 
 _Related Questions_
 
-- What would go wrong if each bird contained a list of its associated region names (rather than one shared list), and a region was then renamed?
+- Suppose each bird stored the names of its regions instead of their ids. What would go wrong if a region were renamed?
 
 ### 5. A rule can involve more than one kind of data
 
@@ -145,5 +145,4 @@ The remaining slices repeat these patterns, and `RegionStore` works like `BirdSt
 ## Understanding the branch
 
 - Suppose the API needs an endpoint that counts the birds in a region. Which files would you add, and which would need changes?
-- Why does all of the data disappear when the app stops? What technique could be used to keep it?
 - Look at line 22 of `GetBird.cs`. What URL path does the API return for the "Northern Cardinal" image, and where is that file in the project? Hint: check `BirdStore.cs` and the `wwwroot` folder.
