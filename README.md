@@ -69,6 +69,10 @@ _Related Questions_
 
 ### 3. The slices share one static store
 
+A _data store_ is a general term for the type of data storage in an application. This is usually a database, but can also be a regular file, or an in-memory collection.
+
+Our data store is just that: an in-memory List holding the birds and regions. The `BirdStore` and `RegionStore` classes simply wrap that list and add some functionality to increment the ID field when new objects are added.
+
 [Shared/BirdStore.cs, lines 5-8](Shared/BirdStore.cs#L5-L8)
 
 ```csharp
