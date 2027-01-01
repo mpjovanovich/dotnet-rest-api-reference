@@ -1,3 +1,4 @@
+using Dapper;
 using DotnetRestApiReference.Features.Birds;
 using DotnetRestApiReference.Features.Regions;
 using DotnetRestApiReference.Shared;
@@ -34,9 +35,7 @@ using (var connection = new SqliteConnection(connectionString))
     connection.Open();
 
     var schemaPath = Path.Combine(app.Environment.ContentRootPath, "Shared", "schema.sql");
-    using var command = connection.CreateCommand();
-    command.CommandText = File.ReadAllText(schemaPath);
-    command.ExecuteNonQuery();
+    connection.Execute(File.ReadAllText(schemaPath));
 }
 
 // ////////////////////////////////////////////////////////////

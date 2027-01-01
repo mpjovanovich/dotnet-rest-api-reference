@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace DotnetRestApiReference.Shared;
@@ -13,8 +14,7 @@ internal static class DevelopmentData
             return;
         }
 
-        using var command = connection.CreateCommand();
-        command.CommandText = """
+        var sql = """
             INSERT INTO regions (id, name) VALUES
                 (1, 'Eastern United States'),
                 (2, 'Central United States'),
@@ -28,14 +28,11 @@ internal static class DevelopmentData
                 (1, 1), (1, 2),
                 (2, 1), (2, 2), (2, 3);
             """;
-        command.ExecuteNonQuery();
+        connection.Execute(sql);
     }
 
     private static bool HasRegions(SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM regions";
-
-        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+        return connection.ExecuteScalar<int>("SELECT COUNT(*) FROM regions") > 0;
     }
 }
