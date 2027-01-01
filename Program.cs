@@ -1,6 +1,7 @@
 using DotnetRestApiReference.Features.Birds;
 using DotnetRestApiReference.Features.Regions;
 using DotnetRestApiReference.Shared;
+using Microsoft.Data.Sqlite;
 
 // ////////////////////////////////////////////////////////////
 // CONFIGURE THE WEB APPLICATION
@@ -15,10 +16,28 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<RegionStore>();
 builder.Services.AddSingleton<BirdStore>();
 
+// Scoped means that each request gets its own connection, which the container
+// closes when the request ends.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddScoped(_ => new SqliteConnection(connectionString));
+
 var app = builder.Build();
 
 // Serves the files in wwwroot, such as /images/northern-cardinal.jpg
 app.UseStaticFiles();
+
+// ////////////////////////////////////////////////////////////
+// CREATE THE DATABASE TABLES
+// ////////////////////////////////////////////////////////////
+using (var connection = new SqliteConnection(connectionString))
+{
+    connection.Open();
+
+    var schemaPath = Path.Combine(app.Environment.ContentRootPath, "Shared", "schema.sql");
+    using var command = connection.CreateCommand();
+    command.CommandText = File.ReadAllText(schemaPath);
+    command.ExecuteNonQuery();
+}
 
 // ////////////////////////////////////////////////////////////
 // ADD STARTUP DATA
