@@ -46,3 +46,6 @@ Students know SQL but are new to dependency injection.
 ## TODO
 
 Each branch needs a `README.md` file. It will contain guidance aimed at both instructors and students. It should show what key ideas should be outlined in the particular branch, as well as which contextual topice (e.g. HTTP status codes) should be covered while teaching the branch. We will need to figure out how to avoid frontloading contextual topics on the first branch. This is done for the `single-file` branch.
+
+- Revisit the transitions from `no-di` to `pure-di` to `di-container`. The jumps feel abrupt; look for a smoother, more consistent progression.
+- Add resources for each branch.

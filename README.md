@@ -120,6 +120,7 @@ These topics will possibly be treated in more depth in future projects, but were
 
 - Testing in depth (basic HTTP tests are included starting with `pure-di`)
 - Validation and error handling patterns (only a little included)
+- Middleware
 - Authentication and authorization
 - Logging
 - Monitoring
