@@ -1,6 +1,5 @@
 using DotnetRestApiReference.Features.Birds;
 using DotnetRestApiReference.Features.Regions;
-using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
 // ////////////////////////////////////////////////////////////
@@ -10,11 +9,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Gives us basic error handling; all that's needed for this project scope.
 builder.Services.AddProblemDetails();
-
-// Registers the stores with the container. Singleton means that it creates one
-// of each and shares it, which our in-memory stores need to keep their data.
-builder.Services.AddSingleton<RegionStore>();
-builder.Services.AddSingleton<BirdStore>();
 
 // Scoped means that each request gets its own connection. The container closes
 // it when the request ends.
@@ -74,22 +68,12 @@ if (app.Environment.IsDevelopment())
             """;
         insertCommand.ExecuteNonQuery();
     }
-
-    var regionStore = app.Services.GetRequiredService<RegionStore>();
-    var birdStore = app.Services.GetRequiredService<BirdStore>();
-
-    var east = regionStore.Add("Eastern United States");
-    var central = regionStore.Add("Central United States");
-    var west = regionStore.Add("Western United States");
-
-    birdStore.Add("Northern Cardinal", "Cardinalis cardinalis", [east.Id, central.Id], "northern-cardinal.jpg");
-    birdStore.Add("Mourning Dove", "Zenaida macroura", [east.Id, central.Id, west.Id], "mourning-dove.jpg");
 }
 
 // ////////////////////////////////////////////////////////////
 // MAP EACH ROUTE TO ITS SLICE
 // ////////////////////////////////////////////////////////////
-// The container supplies the stores that each Handle method asks for.
+// The container supplies the connection that each Handle method asks for.
 app.MapGet("/birds", ListBirds.Handle);
 app.MapGet("/birds/{id}", GetBird.Handle);
 app.MapPost("/birds", CreateBird.Handle);

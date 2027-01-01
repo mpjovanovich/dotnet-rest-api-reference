@@ -1,11 +1,10 @@
-using DotnetRestApiReference.Shared;
 using Microsoft.Data.Sqlite;
 
 namespace DotnetRestApiReference.Features.Regions;
 
 internal static class DeleteRegion
 {
-    public static IResult Handle(int id, SqliteConnection connection, BirdStore birdStore)
+    public static IResult Handle(int id, SqliteConnection connection)
     {
         var region = RegionQueries.GetById(id, connection);
         if (region is null)
@@ -14,7 +13,7 @@ internal static class DeleteRegion
         }
 
         // Check if region has birds
-        if (birdStore.GetAll().Any(b => b.RegionIds.Contains(id)))
+        if (HasBirds(id, connection))
         {
             return Results.Conflict("Region has birds");
         }
@@ -22,6 +21,15 @@ internal static class DeleteRegion
         Delete(id, connection);
 
         return Results.Ok(region);
+    }
+
+    private static bool HasBirds(int id, SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM bird_regions WHERE region_id = @id";
+        command.Parameters.AddWithValue("@id", id);
+
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 
     private static void Delete(int id, SqliteConnection connection)
